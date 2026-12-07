@@ -639,3 +639,12 @@ body {
   }
 }
 .ql-editor { min-height: 150px; color: white; }
+
+/* Bold text toggle (DisplaySettings gear, same as work homepage) */
+body.bold-text main {
+  font-weight: 700;
+}
+body.bold-text main input,
+body.bold-text main button {
+  font-weight: 700;
+}

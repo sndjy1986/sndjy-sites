@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { useTerminal } from '../../context/TerminalContext';
 import { EmergencyBackground } from './EmergencyBackground';
+import XmasLights from '../XmasLights';
+import { DisplaySettings } from '../DisplaySettings';
 import { THEME_LIST } from './ThemeSelectorModal';
 import { motion, AnimatePresence } from 'motion/react';
 import { Shield, AlertTriangle, Info, Bell, AlertCircle, CheckCircle, X } from 'lucide-react';
@@ -51,9 +53,9 @@ export function Layout({ children }: LayoutProps) {
       {/* Background Image: Always use the one supplied in Theme Selector Modal */}
       {activeBackgroundImage && (
         <>
-          <div 
+          <div
             className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none transition-opacity duration-1000"
-            style={{ backgroundImage: `url(${activeBackgroundImage})` }}
+            style={{ backgroundImage: `url(${activeBackgroundImage})`, filter: 'blur(var(--bg-blur, 2px))', transform: 'scale(1.06)' }}
           />
           {/* Subtle overlay to ensure UI elements remain legible */}
           <div
@@ -68,7 +70,10 @@ export function Layout({ children }: LayoutProps) {
       <div className="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-white/[0.015] rounded-full blur-[120px] pointer-events-none z-0" />
 
       <EmergencyBackground />
-      
+
+      <XmasLights />
+      <DisplaySettings />
+
       {!isStandalone && <Sidebar />}
 
       <main className={`${isStandalone ? 'w-full pl-0' : 'pl-64'} h-full overflow-y-auto relative z-10 custom-scrollbar no-scrollbar`}>

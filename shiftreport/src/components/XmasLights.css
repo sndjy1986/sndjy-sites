@@ -1,0 +1,60 @@
+/* Seasonal Christmas lights - remove after the holidays. */
+#xmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9990;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 6px 10px;
+  border-top: 2px solid #c0c0c0;
+  background: transparent;
+  pointer-events: none;
+}
+
+#xmas-lights .bulb {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-top: 5px;
+  animation: bulb-blink 1.6s ease-in-out infinite;
+}
+
+#xmas-lights .bulb:nth-child(odd) {
+  margin-top: 13px;
+}
+
+#xmas-lights .bulb::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  background: #c0c0c0;
+}
+
+#xmas-lights .bulb:nth-child(odd)::before {
+  height: 13px;
+}
+
+@keyframes bulb-blink {
+  0%, 100% { opacity: 1; filter: brightness(1.6); }
+  50% { opacity: .25; filter: brightness(.5); }
+}
+
+@keyframes bulb-flicker {
+  0%, 100% { opacity: 1; filter: brightness(1.6); }
+  15% { opacity: .3; filter: brightness(.6); }
+  30% { opacity: 1; filter: brightness(1.4); }
+  55% { opacity: .45; filter: brightness(.7); }
+  70% { opacity: 1; filter: brightness(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xmas-lights .bulb { animation: none; }
+}
