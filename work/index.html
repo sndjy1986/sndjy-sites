@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.openweathermap.org">
+  <link rel="preconnect" href="https://api.weather.gov">
+  <link rel="preconnect" href="https://api.allorigins.win">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%2230%22 y=%2210%22 width=%2240%22 height=%2280%22 fill=%22%23FF0000%22/><rect x=%2210%22 y=%2230%22 width=%2280%22 height=%2240%22 fill=%22%23FF0000%22/></svg>">
+  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/main.css">
+  <title>Work Homepage</title>
+
+  <!-- designed and coded by Joey Sanders -->
+  <!-- also has a emergency warning for weather alerts in the area -->
+  <style>
+    :root {
+      --text-color: #f5f0f0;
+      --link-color: #0066cc;
+      --bg-url: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: auto; 
+    }
+
+    body {
+      position: relative;
+      min-height: 100svh;
+      min-height: 100dvh;
+      padding-top: 0;
+      padding-bottom: 0;
+      transition: padding-top 0.3s ease;
+      background: none; 
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: var(--bg-url);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(var(--bg-blur, 20px));
+      transform: translateZ(0) scale(1.06);
+      transform-origin: center;
+      will-change: transform;
+      z-index: -1;
+    }
+
+    main {
+      position: relative !important;
+      background-color: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(var(--bg-blur, 20px));
+      border-radius: 0px;
+      height: 100vh;
+      margin: 0px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    #traichu {
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    #greeting {
+      text-align: center;
+      font-size: 2.5em;
+      font-weight: bold;
+      color: white;
+      text-shadow: 2px 2px 4px #000000;
+      margin-bottom: -10px;
+    }
+
+    #global-api-usage {
+      font-size: 0.8rem;
+      color: var(--text-color);
+      text-align: center;
+      margin-top: 4px;
+      opacity: 0.8;
+    }
+
+    #dock ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 10px;
+    }
+
+    #dock li {
+      margin: 0 16px;
+    }
+
+    #dock li a {
+      display: inline-block;
+      transition: transform 0.2s ease-out, filter 0.2s ease-out;
+    }
+
+    #dock li img {
+      width: 50px;
+      height: 50px;
+      vertical-align: middle;
+    }
+
+    #dock li a:hover {
+      transform: scale(1.35) translateY(-10px);
+      animation: buzz 0.25s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(102,179,255,.95)) brightness(1.2);
+    }
+
+    @keyframes buzz {
+      0% { transform: scale(1.35) translate(0, -10px) rotate(-4deg); }
+      25% { transform: scale(1.35) translate(2px, -12px) rotate(4deg); }
+      50% { transform: scale(1.35) translate(-2px, -10px) rotate(-4deg); }
+      75% { transform: scale(1.35) translate(2px, -12px) rotate(4deg); }
+      100% { transform: scale(1.35) translate(0, -10px) rotate(-4deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #dock li a:hover { animation: none; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text-color: #ffffff;
+        --link-color: #66b3ff;
+      }
+      main {
+        background-color: rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    #search {
+      display: flex;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    #search .search-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 95vw;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    #search .search-container input#q {
+      flex: 1;
+      background: transparent;
+      color: white;
+      font-size: 18px;
+      padding: 10px 15px;
+      border: none;
+      outline: none;
+    }
+
+    #search .search-container input#q::placeholder {
+      color: #bbb;
+    }
+
+    #search .search-container button {
+      background: none;
+      border: none;
+      color: #66b3ff;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0 15px;
+      transition: color 0.2s ease;
+    }
+
+    #search .search-container button:hover {
+      color: #99ccff;
+    }
+
+    #search .search-container:focus-within {
+      box-shadow: 0 0 12px rgba(102,179,255,0.7);
+      border-color: #66b3ff;
+    }
+
+    /* ===== XMAS LIGHTS (seasonal - remove after holidays) ===== */
+    #xmas-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9990;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 6px 10px;
+      border-top: 2px solid #0a3d1a;
+      background: transparent;
+      pointer-events: none;
+    }
+    #xmas-lights .bulb {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 5px;
+      animation: bulb-blink 1.6s ease-in-out infinite;
+    }
+    #xmas-lights .bulb:nth-child(odd) {
+      margin-top: 13px;
+    }
+    #xmas-lights .bulb::before {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 2px;
+      height: 5px;
+      margin-left: -1px;
+      background: #0a3d1a;
+    }
+    #xmas-lights .bulb:nth-child(odd)::before {
+      height: 13px;
+    }
+    #xmas-lights .b0 { background: #ff3b3b; box-shadow: 0 0 6px 2px #ff3b3b, 0 0 18px 7px rgba(255,45,45,.9); }
+    #xmas-lights .b1 { background: #3bff6e; box-shadow: 0 0 6px 2px #3bff6e, 0 0 18px 7px rgba(45,255,94,.9); }
+    #xmas-lights .b2 { background: #ffdd3b; box-shadow: 0 0 6px 2px #ffdd3b, 0 0 18px 7px rgba(255,214,45,.9); }
+    #xmas-lights .b3 { background: #3ba8ff; box-shadow: 0 0 6px 2px #3ba8ff, 0 0 18px 7px rgba(45,155,255,.9); }
+    #xmas-lights .b4 { background: #ff3bf5; box-shadow: 0 0 6px 2px #ff3bf5, 0 0 18px 7px rgba(255,45,242,.9); }
+    #xmas-lights .b5 { background: #fffbef; box-shadow: 0 0 6px 2px #fffbef, 0 0 18px 7px rgba(255,251,239,.9); }
+    @keyframes bulb-blink {
+      0%, 100% { opacity: 1; filter: brightness(1.6); }
+      50% { opacity: .25; filter: brightness(.5); }
+    }
+    @keyframes bulb-flicker {
+      0%, 100% { opacity: 1; filter: brightness(1.6); }
+      15% { opacity: .3; filter: brightness(.6); }
+      30% { opacity: 1; filter: brightness(1.4); }
+      55% { opacity: .45; filter: brightness(.7); }
+      70% { opacity: 1; filter: brightness(1.5); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #xmas-lights .bulb { animation: none; }
+    }
+
+    /* ===== BACKGROUND BLUR SETTINGS ===== */
+    #blur-gear {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 9991;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.2s ease;
+    }
+    #blur-gear:hover {
+      transform: scale(1.1) rotate(30deg);
+    }
+    #blur-panel {
+      position: fixed;
+      bottom: 68px;
+      right: 14px;
+      z-index: 9991;
+      background: rgba(0,0,0,0.75);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      width: 200px;
+    }
+    #blur-panel.open {
+      display: block;
+    }
+    #blur-panel label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    #blur-panel input[type="range"] {
+      width: 100%;
+      accent-color: #66b3ff;
+    }
+    #blur-panel input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #66b3ff;
+      cursor: pointer;
+    }
+    body.bold-text main {
+      font-weight: 700;
+    }
+    body.bold-text main input,
+    body.bold-text main button {
+      font-weight: 700;
+    }
+
+    /* Force white text in both light and dark mode */
+    #bookmarks a,
+    #bookmarks a:hover,
+    #bookmarks a:focus,
+    #date,
+    #location,
+    #time,
+    #details,
+    #word-title,
+    #word-definition {
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="weather-alert"></div>
+
+  <main>
+    <header>
+      <section id="date-time"><h2 class="sr-only">Date & Time</h2></section>
+      <section id="weather"><h2 class="sr-only">Location & Weather</h2></section>
+    </header>
+
+    <section id="traichu">
+      <h1 class="sr-only">Med-Shore Work Homepage</h1>
+
+      <div id="greeting"></div>
+      <div id="global-api-usage"></div>
+
+      <nav id="dock">
+        <ul>
+          <li><a href="https://shiftreport.sndjy.us/" title="EOS Form"target="_self"><img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/paperless-starfruit.png" alt="Shift Report"></a></li>
+          <li><a href="https://vanguard.emsanyware.com/" title="Vanguard" target="_self"><img src="icons/Icon-57@2x.png" alt="Vanguard"></a></li>
+          <li><a href="https://scheduling.esosuite.net/Default.aspx?DB=priorityambulance" title="ESO Suite" target="_self"><img src="icons/eso.png" alt="ESO Suite"></a></li>
+          <li><a href="https://andersoncounty911_sc.transport.net/#/login" title="Med-Trans Helo" target="_self"><img src="icons/EMS_Helo-removebg-preview.png" alt="Med-Trans Helo"></a></li>
+          <li><a href="https://dotcamera.sndjy.us/" title="2X2 DOT Camera" target="_self"><img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/digikam.svg" alt="Camera's"></a></li>
+          <li><a href="https://www.broadcastify.com/listen/feed/6053" title="Broadcastify Link" target="_self"><img src="https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/fcaptcha.png" alt="Camera's"></a></li>
+          <li><a href="https://distancechecker.sndjy.us" title="Map Distance" target="_self"><img src="icons/icons8-map-pinpoint-100.png" alt="Map Distance"></a></li>
+        </ul>
+      </nav>
+
+      <section id="search">
+        <h2 class="sr-only">Search</h2>
+        <form action="https://www.google.com/search" method="get">
+          <div class="search-container" id="searchContainer">
+            <input type="text" id="q" name="q" placeholder="Search..." autofocus>
+            <button type="submit" aria-label="Search"></button>
+          </div>
+        </form>
+      </section>
+
+      <section id="bookmarks">
+        <h2 class="sr-only">Bookmarks</h2>
+        <ul>
+          <li><a href="https://docs.google.com/spreadsheets/d/1H6C59UoF_g1QHSutXQCqBUUhfW4r2rLoNaTe0ZRQYSw/edit?usp=sharing" target="_self"><img src="https://icons.duckduckgo.com/ip3/drive.google.com.ico" class="favicon" alt="Daily WorkSheet">Daily WorkSheet</a></li>
+          <li><a href="https://drive.google.com/file/d/1PQ_E7-0QE3NzwPZz5S_bTVxRliJFIOTN/view?usp=sharing" target="_self"><img src="https://raw.githubusercontent.com/sndjy1986/_traichu/refs/heads/main/icons/Priority.png" class="favicon" alt="Coroner Schedule">Coroner Schedule</a></li>
+          <li><a href="https://anmed.org/sites/default/files/2024-08/anmed-north-campus-map-v5.pdf" target="_self"><img src="https://icons.duckduckgo.com/ip3/anmed.org.ico" alt="North Campus Map">North Campus Map</a></li>
+          <li><a href="https://www.google.com/maps/d/u/0/edit?mid=1sVuk-qPshgccqAlOzQvumzq7OdeVII8&usp=sharing"><img src="icons/icons8-address-100.png" class="favicon" alt="Posts">Posts</a></li>
+        </ul>
+        <ul>
+          <li><a href="https://learn.emergencydispatch.org/academy/my_learning/dashboard" target="_self"><img src="https://icons.duckduckgo.com/ip3/emergencydispatch.org.ico" class="favicon" alt="PRO-QA Class">PRO-QA Class</a></li>
+          <li><a href="https://forms.microsoft.com/r/YcaLSLR43Y"><img src="https://raw.githubusercontent.com/sndjy1986/WorkHomepage/2be043653580663a0484a8ae2bdaf5bd276538d7/FILE.svg" class="favicon" alt="Daily Truck Form">Daily Truck Form</a></li>
+          <li><a href="https://www.paycomonline.net/v4/ee/web.php/app/login"><img src="https://icons.duckduckgo.com/ip3/paycomonline.net.ico" class="favicon" alt="Power Outage">Paycom Online</a></li> 
+          <li><a href="https://drive.google.com/file/d/1CdFma_A-xTt2KhbJY6yMS9o5PHF8pm9f/view?usp=drive_link"><img src="icons/notepad.png" class="favicon" alt="Roster">QRV Roster</a></li> 
+        </ul>
+      </section>
+
+      <section id="word-of-the-day">
+        <h2 class="sr-only">Word of the Day</h2>
+        <div id="word-container">
+          <h3 id="word-title"></h3>
+          <p id="word-definition"></p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const WORKER_BASE_URL = "https://api.sndjy.us";
+
+    const QUIPS = {
+      morning: [
+        'Good morning. The chaos filed an early report.',
+        'Rise and shine. The county broke something already.',
+        'First call of the day is warming up.',
+        'Coffee: because the radio has no snooze button.',
+        'Another sunrise, another incident number.',
+        'Clock in. The nonsense kept your seat warm.',
+        'Morning. Hydrate before the headset does.',
+        'New shift, same circus, different clowns.',
+        'The early bird gets the 6 AM lift assist.',
+        'Sign on. Somebody already needs a hero.',
+        'Welcome back. Nothing caught fire. Yet.',
+        'Day shift: plenty of calls, weak coffee.',
+        'Strap in. Morning traffic brings morning trauma.',
+        'You slept? Adorable. Back to work.',
+        'The sun is up. So is the call volume.',
+        'Fresh headset, fresh hell.',
+        'Morning briefing: expect everything, trust nothing.',
+        'Another day of professional eavesdropping.',
+        'The county is awake and already judging you.',
+        'Game faces on. Let the games begin.'
+      ],
+      afternoon: [
+        'Afternoon. The weird calls clock in now.',
+        'Halfway there. The wheels are still on. Mostly.',
+        'Post-lunch drowsiness versus pre-dinner surge. Place bets.',
+        'The 2 PM slump called. It is bringing friends.',
+        'Still here. Still employed. Still caffeinated. Pick two.',
+        "Afternoon: when 'quick call' means 45 minutes.",
+        'The sun is high and so is the nonsense.',
+        'Lunch is a rumor. The radio is a fact.',
+        'Mid-shift report: morale questionable, headset functional.',
+        'Keep going. The night crew is still asleep.',
+        'Happy hour is for civilians.',
+        'The afternoon special: two calls, one truck.',
+        'Somewhere, a dispatcher is napping. Not here.',
+        'Push through. Quitting time is a theoretical concept.',
+        'Your chair has molded to your despair.',
+        'Afternoon dispatch: speed-running region-wide bingo.',
+        'The call stack is just a suggestion pile.',
+        'Stay frosty. The Karens come out at 3.',
+        'One foot forward. One call after the last.',
+        'Remember: you chose this. Allegedly.'
+      ],
+      evening: [
+        'Night shift: abnormal is the baseline.',
+        'The sun is down. The freak flag is up.',
+        "Darkness falls. So does everyone's judgment.",
+        'Welcome to the hours nobody brags about.',
+        'The county sleeps. You document its nightmares.',
+        'After midnight, every call is a group-chat story.',
+        'Vampires wish they had your schedule.',
+        'The owls have nothing on this headset.',
+        'Night ops: expect the unhinged, bill the confused.',
+        'Sleep is a rumor started by day shift.',
+        'The moon is out. So are the regulars.',
+        'Hold the line. Dawn is a rumor with a time attached.',
+        'Third shift: same emergencies, worse lighting.',
+        'The radio glows. The coffee flows. The night goes.',
+        'Every siren after 2 AM has a backstory.',
+        "You're not tired. You're tactically resting between calls.",
+        'The night is dark and full of lift assists.',
+        'Creatures of the night, your dispatcher awaits.',
+        'Relief is coming. Eventually. Theoretically.',
+        'End of watch approaches. Try to look alive.'
+      ]
+    };
+
+    const QUIP_SITUATIONS = [
+      "The radio crackles with someone else's emergency.",
+      'Another unit just went mysteriously quiet.',
+      'Dispatch bingo is one square from blackout.',
+      'The call queue grows. The coffee shrinks.',
+      'Somewhere a truck is lost with full confidence.',
+      "The CAD just made a sound you've never heard.",
+      'A caller is describing the wrong address with total certainty.',
+      'The night crew left you a mystery sticky note.',
+      'Your headset has achieved sentience. It judges.',
+      'Three units, one patient, zero parking.',
+      'The storm found the one dead zone in the county.',
+      'A frequent flyer just speed-dialed destiny.',
+      'The printer is jammed. The calls are not.',
+      'GPS says turn left. Reality disagrees.',
+      'The tones dropped mid-sip. Of course they did.',
+      'Somebody keyed up just to breathe.',
+      'The map shows a road that retired in 1987.',
+      "Your relief texted 'omw' 20 minutes ago.",
+      'The EMD flip cards have seen things.',
+      'A 911 call about the 911 wait time just came in.',
+      'The supervisor is doing rounds. Look competent.',
+      'Mutual aid just became mutual confusion.',
+      'The repeater picked today to have feelings.',
+      'A caller asked if this is the pizza place. Again.'
+    ];
+
+    const QUIP_KICKERS = [
+      "Coffee won't fix it, but it's a start.",
+      'Document everything. Trust nothing.',
+      'This is why the chair has lumbar support.',
+      'Add it to the incident report of life.',
+      'Somewhere, a trainer is using you as an example.',
+      'Stay hydrated. The paperwork multiplies.',
+      'Breathe in. Key up. Carry on.',
+      'Your poker face earns its keep today.',
+      'Log it, tag it, forget it by dinner.',
+      'The overtime writes itself.',
+      'Professionalism: because screaming is frowned upon.',
+      'This shift will make a great story. Later.',
+      'Keep the mic hot and the takes cold.',
+      'Nobody calls dispatch with good news. Ever.',
+      "You're doing great. The CAD disagrees.",
+      'Embrace the suck. Log the suck.',
+      'Another one for the retirement speech.',
+      'The headset stays on. So do you.',
+      'Chaos is just Tuesday with sirens.',
+      'Smile. The QA reviewer is listening.',
+      "That's going in the shift notes. All of it.",
+      'Sleep is temporary. Run numbers are forever.',
+      "Welcome to the show. You're the show.",
+      'At least the radio still likes you. Mostly.'
+    ];
+
+    function drawNoRepeat(period) {
+      const key = 'greetBag_' + period;
+      const pool = QUIPS[period];
+      let bag = null;
+      try {
+        bag = JSON.parse(localStorage.getItem(key) || 'null');
+      } catch (e) {
+        bag = null;
+      }
+      if (!Array.isArray(bag) || !bag.length || bag.some(function (i) {
+        return typeof i !== 'number' || i < 0 || i >= pool.length;
+      })) {
+        bag = pool.map(function (_, i) { return i; });
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = bag[i];
+          bag[i] = bag[j];
+          bag[j] = t;
+        }
+      }
+      const idx = bag.pop();
+      try {
+        localStorage.setItem(key, JSON.stringify(bag));
+      } catch (e) {}
+      return pool[idx];
+    }
+
+    function setGreeting() {
+      const greetingElement = document.getElementById('greeting');
+      const currentHour = new Date().getHours();
+      const period = currentHour < 12 ? 'morning' : currentHour < 18 ? 'afternoon' : 'evening';
+
+      let greeting;
+      if (Math.random() < 0.45) {
+        greeting = QUIP_SITUATIONS[Math.floor(Math.random() * QUIP_SITUATIONS.length)] + ' ' +
+          QUIP_KICKERS[Math.floor(Math.random() * QUIP_KICKERS.length)];
+      } else {
+        greeting = drawNoRepeat(period);
+      }
+
+      greetingElement.textContent = greeting;
+    }
+
+    async function showGlobalApiUsage() {
+      const el = document.getElementById('global-api-usage');
+      if (!el) return;
+      if (!WORKER_BASE_URL) {
+        el.textContent = "Global counter: Worker URL not set.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${WORKER_BASE_URL}/api/get`);
+        if (!res.ok) throw new Error("Bad response");
+        const data = await res.json();
+        el.textContent = `Google map requests (global): ${data.count}`;
+      } catch (e) {
+        console.warn("Unable to load global counter:", e);
+        el.textContent = "Google map requests (global): unavailable";
+      }
+    }
+
+    function setRandomBackground() {
+      const backgrounds = [
+        'backgrounds/background.jpg', 'backgrounds/Background2.jpg', 'backgrounds/LIFEFLIGHT.jpg',
+        'backgrounds/background4.jpg', 'backgrounds/background5.jpg', 'backgrounds/xmas.jpg', 'backgrounds/PICTURE.jpg' , 'backgrounds/HELO.jpg',
+        'backgrounds/NewRunway.jpg', 'backgrounds/NewRunway2.jpg',
+        'backgrounds/MedshoreRain.jpg', 'backgrounds/MedshoreSunrise.jpg', 'backgrounds/MedshoreDay.jpg', 'backgrounds/MedshoreNight.jpg'
+      ];
+      const chosen = `url('${backgrounds[Math.floor(Math.random() * backgrounds.length)]}')`;
+      document.documentElement.style.setProperty('--bg-url', chosen);
+    }
+
+    function fitToViewport() {
+      const main = document.querySelector('main');
+      const section = document.getElementById('traichu');
+      if (!main || !section) return;
+
+      section.style.transform = 'scale(1)';
+
+      const availableW = main.clientWidth - 24;
+      const availableH = main.clientHeight - 24;
+
+      const neededW = section.scrollWidth;
+      const neededH = section.scrollHeight;
+
+      let scale = 1;
+      if (neededW > 0 && neededH > 0) {
+        scale = Math.min(1, availableW / neededW, availableH / neededH);
+      }
+      section.style.transform = `scale(${scale})`;
+    }
+
+    function loadWordOfTheDay() {
+      const title = document.getElementById('word-title');
+      const def = document.getElementById('word-definition');
+      const cacheKey = 'wordOfTheDayCache';
+      const cacheDuration = 24 * 60 * 60 * 1000;
+
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const { word, definition, timestamp } = JSON.parse(cached);
+        if (Date.now() - timestamp < cacheDuration) {
+          title.textContent = word;
+          def.textContent = definition;
+          return;
+        }
+      }
+
+      fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://wordsmith.org/awad/rss1.xml')}`)
+        .then(r => r.text())
+        .then(str => new DOMParser().parseFromString(str, "application/xml"))
+        .then(data => {
+          const item = data.querySelector("item");
+          const w = item.querySelector("title").textContent;
+          const desc = item.querySelector("description").textContent;
+          const definition = desc.split('<br>')[0].trim();
+
+          title.textContent = w;
+          def.textContent = definition;
+          localStorage.setItem(cacheKey, JSON.stringify({ word: w, definition, timestamp: Date.now() }));
+        })
+        .catch(() => {
+          title.textContent = 'Word of the Day';
+          def.textContent = 'Could not load the word of the day.';
+        });
+    }
+
+    function sizeSearchToNav() {
+      const navUl = document.querySelector('#dock ul');
+      const searchContainer = document.getElementById('searchContainer');
+      if (!navUl || !searchContainer) return;
+
+      const navWidth = Math.ceil(navUl.getBoundingClientRect().width);
+      const finalWidth = Math.min(navWidth, document.documentElement.clientWidth * 0.95);
+      searchContainer.style.width = finalWidth + 'px';
+
+      // Keep the bookmarks block the same width so both columns
+      // start exactly at the search bar's left edge.
+      const bookmarks = document.getElementById('bookmarks');
+      if (bookmarks) bookmarks.style.width = finalWidth + 'px';
+    }
+
+    let __resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(__resizeTimer);
+      __resizeTimer = setTimeout(() => {
+        sizeSearchToNav();
+        fitToViewport();
+      }, 120);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setGreeting();
+      setRandomBackground();
+      loadWordOfTheDay();
+      sizeSearchToNav();
+      fitToViewport();
+      showGlobalApiUsage();
+    });
+  </script>
+
+  <!-- ===== XMAS LIGHTS (seasonal - remove after holidays) ===== -->
+  <div id="xmas-lights" aria-hidden="true"></div>
+  <script>
+    (function () {
+      var strand = document.getElementById('xmas-lights');
+      if (!strand) return;
+      var count = 28;
+      for (var i = 0; i < count; i++) {
+        var bulb = document.createElement('div');
+        bulb.className = 'bulb b' + (i % 6);
+        bulb.style.animationName = Math.random() < 0.5 ? 'bulb-blink' : 'bulb-flicker';
+        bulb.style.animationDuration = (0.5 + Math.random() * 1.6).toFixed(2) + 's';
+        bulb.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+        strand.appendChild(bulb);
+      }
+    })();
+  </script>
+
+  <!-- ===== BACKGROUND BLUR SETTINGS ===== -->
+  <button id="blur-gear" title="Background settings" aria-label="Background settings">⚙️</button>
+  <div id="blur-panel">
+    <label>Background blur <span id="blur-value">20px</span></label>
+    <input type="range" id="blur-slider" min="0" max="50" step="1" value="20">
+    <label style="margin-top: 10px; margin-bottom: 0;"><span>Bold text</span><input type="checkbox" id="bold-toggle"></label>
+  </div>
+  <script>
+    (function () {
+      var gear = document.getElementById('blur-gear');
+      var panel = document.getElementById('blur-panel');
+      var slider = document.getElementById('blur-slider');
+      var value = document.getElementById('blur-value');
+      var boldToggle = document.getElementById('bold-toggle');
+      if (!gear || !panel || !slider) return;
+      function apply(v) {
+        document.body.style.setProperty('--bg-blur', v + 'px');
+        if (value) value.textContent = v + 'px';
+      }
+      try {
+        var saved = localStorage.getItem('bgBlur');
+        if (saved !== null) {
+          slider.value = saved;
+          apply(saved);
+        }
+      } catch (e) {}
+      slider.addEventListener('input', function () {
+        apply(slider.value);
+        try {
+          localStorage.setItem('bgBlur', slider.value);
+        } catch (e) {}
+      });
+      gear.addEventListener('click', function () {
+        panel.classList.toggle('open');
+      });
+      if (boldToggle) {
+        try {
+          if (localStorage.getItem('boldText') === '1') {
+            boldToggle.checked = true;
+            document.body.classList.add('bold-text');
+          }
+        } catch (e) {}
+        boldToggle.addEventListener('change', function () {
+          document.body.classList.toggle('bold-text', boldToggle.checked);
+          try {
+            localStorage.setItem('boldText', boldToggle.checked ? '1' : '0');
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
