@@ -1,0 +1,8 @@
+{
+  "name": "sndjy-sites",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:work": "node build.mjs"
+  }
+}
