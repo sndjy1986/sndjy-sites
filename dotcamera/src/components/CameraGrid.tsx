@@ -70,7 +70,7 @@ export const CameraGrid: React.FC = () => {
   };
 
   return (
-    <div ref={rootRef} className="flex flex-col h-screen w-screen bg-slate-950 relative text-slate-100 font-sans overflow-hidden">
+    <div ref={rootRef} className="sndjy-app-surface sndjy-camera flex flex-col h-screen w-screen bg-slate-950 relative text-slate-100 font-sans overflow-hidden">
       {/* Top Navigation / Controls */}
       <header className="h-16 flex items-center justify-between px-6 z-30 bg-slate-900/90 backdrop-blur-md border-b border-white/10 shrink-0">
         <div className="flex items-center gap-3.5">
