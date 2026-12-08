@@ -55,7 +55,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const [isSyncingTheme, setIsSyncingTheme] = useState(false);
   const [appTheme, setAppTheme] = useState<AppTheme>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('appTheme') as AppTheme;
+      const saved = ((window as any).sndjyAppearance?.read()?.theme || localStorage.getItem('appTheme')) as AppTheme;
       if (saved) return saved;
     }
     return 'stealth';
@@ -113,27 +113,15 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('appTheme', theme);
     document.documentElement.setAttribute('data-theme', theme);
     
-    updateUserSettings('appTheme', theme);
-
-    // Also attempt to sync to global settings if user is admin/root
-    setIsSavingGlobal(true);
-    try {
-      const { db, doc, updateDoc } = await import('../lib/firebase');
-      await updateDoc(doc(db, 'settings', 'global'), {
-        appTheme: theme
-      });
-    } catch (e) {
-      // Silently fail if not admin
-    } finally {
-      setTimeout(() => setIsSavingGlobal(false), 2000);
-    }
+    const shared = (window as any).sndjyAppearance;
+    if (shared) shared.save({...shared.read(), theme});
   }
 
   async function setAppBackgroundImageGlobal(url: string | null) {
     setAppBackgroundImage(url);
     if (url) localStorage.setItem('appBackgroundImage', url);
     else localStorage.removeItem('appBackgroundImage');
-    updateUserSettings('appBackgroundImage', url);
+
   }
 
   function loginTerminalUser(username: string, role: string) {
@@ -148,18 +136,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   }
 
   // 3. Effects last
-  useEffect(() => {
-    const savedLocal = localStorage.getItem('appBackgroundImage');
-    const savedRemote = userSettings?.appBackgroundImage;
-    
-    if (savedLocal !== null) {
-      if (savedLocal !== appBackgroundImage) {
-        setAppBackgroundImage(savedLocal);
-      }
-    } else if (savedRemote && savedRemote !== appBackgroundImage) {
-      setAppBackgroundImage(savedRemote);
-    }
-  }, [userSettings?.appBackgroundImage]);
+
 
   useEffect(() => {
     const savedLocal = localStorage.getItem('weatherZip');
@@ -176,17 +153,10 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   }, [appTheme]);
 
   useEffect(() => {
-    const savedLocal = localStorage.getItem('appTheme') as AppTheme;
-    const savedRemote = userSettings?.appTheme as AppTheme;
-    
-    if (savedLocal) {
-      if (savedLocal !== appTheme) {
-        setAppTheme(savedLocal);
-      }
-    } else if (savedRemote && savedRemote !== appTheme) {
-      setAppTheme(savedRemote);
-    }
-  }, [userSettings?.appTheme]);
+    const sync = () => { const theme = (window as any).sndjyAppearance?.read()?.theme; if(theme) setAppTheme(theme as AppTheme); };
+    sync(); window.addEventListener('sndjy-appearance', sync);
+    return () => window.removeEventListener('sndjy-appearance', sync);
+  }, []);
   // Sync user settings from Firestore with offline local storage fallbacks
   useEffect(() => {
     let unsub: any = null;
