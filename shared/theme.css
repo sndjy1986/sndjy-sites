@@ -37,3 +37,11 @@ html[data-sndjy-theme="medshore"] body.sndjy-home main {background-color:transpa
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#dock,#greeting,section,.card,.widget) ,
 html[data-sndjy-theme="medshore"] #root .sndjy-app-surface :is(header,footer,.glass-panel,.bg-brand-panel,.bg-bg-surface,.bg-brand-bg,.bg-bg-main,.bg-slate-900,.bg-white,.rounded-2xl.border,.rounded-xl.border,.rounded-3xl.border) {background-color:var(--sndjy-glass)!important;backdrop-filter:blur(var(--sndjy-glass-blur,16px));-webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px));}
 html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-color"]:not(.sndjy-app-surface):not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-amber"]) {background-color:var(--sndjy-glass);}
+
+#sndjy-led i {animation:var(--blink-pattern,sndjy-blink) var(--blink-duration,3s) var(--blink-delay,0s) infinite;}
+@keyframes sndjy-blink {0%,25%,70%,100%{opacity:1} 40%,55%{opacity:.15}}
+@keyframes sndjy-twinkle {0%,45%,100%{opacity:.95} 15%,65%,80%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){#sndjy-led i{animation:none}}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks,#word-of-the-day) {background:var(--sndjy-glass)!important;backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;-webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;border:1px solid rgba(255,255,255,.18);border-radius:14px;box-sizing:border-box;}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks ul,#word-container) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html[data-sndjy-theme="medshore"] body.sndjy-home #traichu {background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
