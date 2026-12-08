@@ -15,3 +15,14 @@ html[data-sndjy-theme="medshore"] body.sndjy-home main {background-color:#0003!i
 html[data-sndjy-theme="medshore"] body.sndjy-home::before {background-image:var(--medshore-wallpaper)!important;}
 html[data-sndjy-theme] body.sndjy-home #greeting {color:var(--sndjy-text)!important;}
 html:is([data-sndjy-theme="paper"],[data-sndjy-theme="cream"],[data-sndjy-theme="mint"],[data-sndjy-theme="clay"],[data-sndjy-theme="arctic"],[data-sndjy-theme="ivory"],[data-sndjy-theme="frost"],[data-sndjy-theme="sky"]) {color-scheme:light;}
+
+/* Dedicated wallpaper behind application content, not behind an opaque body. */
+html[data-sndjy-theme="medshore"] body:not(.sndjy-home) {background: #171717!important;}
+#sndjy-wallpaper {display:none;position:fixed;inset:-32px;pointer-events:none;z-index:0;background-image:linear-gradient(#0004,#0004),var(--medshore-wallpaper);background-size:cover;background-position:center;filter:blur(var(--sndjy-blur,8px));}
+html[data-sndjy-theme="medshore"] body:not(.sndjy-home) #sndjy-wallpaper {display:block;}
+html[data-sndjy-theme="medshore"] body:not(.sndjy-home) #root {position:relative;z-index:1;background:transparent!important;}
+html[data-sndjy-theme="medshore"] #root > div,html[data-sndjy-theme="medshore"] #root .sndjy-app-surface {background:transparent!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface main {background-color:transparent!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-camera :is(header,footer,.bg-slate-900) {background-color:rgba(23,23,23,.72)!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface :is(.bg-brand-bg,.bg-bg-main,.bg-brand-panel,.bg-bg-surface) {background-color:rgba(23,23,23,.72)!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-color"] {background-color:color-mix(in srgb,var(--sndjy-panel) 72%,transparent);}
