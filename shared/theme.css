@@ -45,3 +45,9 @@ html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-c
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks,#word-of-the-day) {background:var(--sndjy-glass)!important;backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;-webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;border:1px solid rgba(255,255,255,.18);border-radius:14px;box-sizing:border-box;}
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks ul,#word-container) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html[data-sndjy-theme="medshore"] body.sndjy-home #traichu {background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+
+/* Clear frosted glass on the homepage, without dark rectangular overlays. */
+html[data-sndjy-theme="medshore"] body.sndjy-home {--sndjy-glass:color-mix(in srgb,white calc(var(--sndjy-glass-opacity,55%) * .16),transparent);}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(main,#traichu,#greeting,#dock,header,#date-time,#weather,#search) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks,#word-of-the-day) {background:var(--sndjy-glass)!important;box-shadow:none!important;border-color:rgba(255,255,255,.12);}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks ul,#bookmarks li,#word-container) {background:transparent!important;box-shadow:none!important;}
