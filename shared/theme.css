@@ -1,1 +1,3 @@
 html[data-sndjy-theme] { color-scheme: dark; } html[data-sndjy-theme="paper"] {color-scheme:light;} html[data-sndjy-theme] body {background-color:var(--sndjy-bg);color:var(--sndjy-text);} html[data-sndjy-theme] {--bg-main:var(--sndjy-bg);--bg-surface:var(--sndjy-panel);--text-main:var(--sndjy-text);--brand-accent:var(--sndjy-accent);--text-color:var(--sndjy-text);--bg-blur:var(--sndjy-blur);}
+html[data-sndjy-theme="medshore"] body {background-image:linear-gradient(#0005,#0005),var(--medshore-wallpaper);background-size:cover;background-position:center;background-attachment:fixed;}
+html[data-sndjy-theme="medshore"] {--bg-url:var(--medshore-wallpaper)!important;}
