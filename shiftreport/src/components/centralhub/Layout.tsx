@@ -46,7 +46,7 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div
-      className="h-screen bg-brand-bg text-text-main relative overflow-hidden font-sans transition-colors duration-500"
+      className="sndjy-app-surface h-screen bg-brand-bg text-text-main relative overflow-hidden font-sans transition-colors duration-500"
       data-theme={appTheme}
       style={{ backgroundColor: currentTheme.bg, color: currentTheme.textColor }}
     >
