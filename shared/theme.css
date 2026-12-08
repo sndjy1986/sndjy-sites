@@ -59,3 +59,8 @@ html[data-sndjy-theme="medshore"] #root .sndjy-shift-header p,html[data-sndjy-th
 
 html[data-sndjy-theme="medshore"] #root .sndjy-shift-layout {--sndjy-glass:color-mix(in srgb,white calc(var(--sndjy-glass-opacity,55%) * .16),transparent);}
 html[data-sndjy-theme="medshore"] #root .sndjy-shift-layout .sndjy-legacy-wallpaper {display:none!important;}
+
+/* One wallpaper layer for every page, including the homepage. */
+html[data-sndjy-theme="medshore"] body.sndjy-home #sndjy-wallpaper {display:block;z-index:0;}
+html[data-sndjy-theme="medshore"] body.sndjy-home::before {background-image:none!important;}
+html[data-sndjy-theme="medshore"] body.sndjy-home main {position:relative;z-index:1;}
