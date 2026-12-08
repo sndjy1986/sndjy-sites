@@ -136,7 +136,7 @@ export default function App() {
 
   return (
     <div 
-      className={`min-h-screen transition-colors duration-300 font-sans ${
+      className={`sndjy-app-surface min-h-screen transition-colors duration-300 font-sans ${
         !theme.appBg 
           ? 'bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100' 
           : ''
