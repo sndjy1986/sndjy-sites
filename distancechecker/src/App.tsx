@@ -56,6 +56,10 @@ export default function App() {
     localStorage.setItem('distanceCheckerDarkMode', JSON.stringify(darkMode));
   }, [darkMode]);
 
+  useEffect(() => {
+    const sync = () => { const shared = (window as any).sndjyAppearance; const s = shared?.read(); const c = shared?.themes[s?.theme]; if(c) {setTheme({appBg:c[0],cardBg:c[1],text:c[2],primary:c[3]}); setDarkMode(!['paper','cream','mint','clay','arctic','ivory','frost','sky'].includes(s.theme));} };
+    sync(); window.addEventListener('sndjy-appearance',sync); return () => window.removeEventListener('sndjy-appearance',sync);
+  }, []);
   // Save theme config
   useEffect(() => {
     localStorage.setItem('distanceCheckerTheme', JSON.stringify(theme));
