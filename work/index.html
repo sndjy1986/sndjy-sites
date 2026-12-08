@@ -335,8 +335,8 @@
       color: #fff;
     }
   </style>
-<link rel="stylesheet" href="/shared/theme.css?v=9">
-<script defer src="/shared/theme.js?v=9"></script>
+<link rel="stylesheet" href="/shared/theme.css?v=10">
+<script defer src="/shared/theme.js?v=10"></script>
 </head>
 
 <body class="sndjy-home">
@@ -682,7 +682,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       setGreeting();
-      setRandomBackground();
+      if(window.sndjyAppearance?.read().theme!=='medshore') setRandomBackground();
       loadWordOfTheDay();
       sizeSearchToNav();
       fitToViewport();
