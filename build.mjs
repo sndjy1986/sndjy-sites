@@ -10,3 +10,14 @@ for(const app of ['shiftreport','dotcamera','distancechecker']){
  cpSync(app+'/dist',resolve(out,app),{recursive:true});
 }
 cpSync('shared',resolve(out,'shared'),{recursive:true});
+ // Restore absolute shared asset URLs after Vite's base-path rewriting.
+ const {readFileSync,writeFileSync}=await import('node:fs');
+ for(const app of ['shiftreport','dotcamera','distancechecker']){
+  const file=resolve(out,app,'index.html');
+  let html=readFileSync(file,'utf8');
+  html=html.replaceAll('/'+app+'/shared/','/shared/');
+  html=html.replace(/<link[^>]*href="\/shared\/theme\.css"[^>]*>/g,'').replace(/<script[^>]*src="\/shared\/theme\.js"[^>]*><\/script>/g,'');
+  html=html.replace('</head>','<link rel="stylesheet" href="/shared/theme.css?v=4"><script defer src="/shared/theme.js?v=4"></script></head>');
+  writeFileSync(file,html);
+ }
+
