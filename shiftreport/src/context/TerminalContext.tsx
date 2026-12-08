@@ -56,7 +56,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   const [appTheme, setAppTheme] = useState<AppTheme>(() => {
     if (typeof window !== 'undefined') {
       const saved = ((window as any).sndjyAppearance?.read()?.theme || localStorage.getItem('appTheme')) as AppTheme;
-      if (saved) return saved;
+      if (saved) return String(saved) === 'medshore' ? 'stealth' : saved;
     }
     return 'stealth';
   });
@@ -153,7 +153,7 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
   }, [appTheme]);
 
   useEffect(() => {
-    const sync = () => { const theme = (window as any).sndjyAppearance?.read()?.theme; if(theme) setAppTheme(theme as AppTheme); };
+    const sync = () => { const theme = (window as any).sndjyAppearance?.read()?.theme; if(theme) setAppTheme((theme === 'medshore' ? 'stealth' : theme) as AppTheme); };
     sync(); window.addEventListener('sndjy-appearance', sync);
     return () => window.removeEventListener('sndjy-appearance', sync);
   }, []);
