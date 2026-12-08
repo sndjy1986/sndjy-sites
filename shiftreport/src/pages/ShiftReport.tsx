@@ -687,7 +687,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
         <LabelStyleContext.Provider value={labelStyle}>
           <main className="max-w-[1700px] mx-auto p-4 sm:p-8 lg:p-12 space-y-10">
             {/* Header Module */}
-            <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
+            <header className="sndjy-shift-header flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-6 border-b border-white/10">
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-xl shadow-indigo-600/30 border border-indigo-400/30 relative overflow-hidden shrink-0">
@@ -707,7 +707,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
               </div>
               
               <div className="flex flex-wrap items-center gap-3">
-                 <div className="flex items-center gap-4 px-4 py-2 bg-black/40 border border-white/10 rounded-2xl shadow-inner">
+                 <div className="sndjy-shift-status flex items-center gap-4 px-4 py-2 bg-black/40 border border-white/10 rounded-2xl shadow-inner">
                    <div className="flex flex-col items-center">
                      <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Active Roster</span>
                      <span className="text-xs font-black text-indigo-400 uppercase italic">SHIFT-{data.shift}</span>
