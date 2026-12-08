@@ -51,3 +51,8 @@ html[data-sndjy-theme="medshore"] body.sndjy-home {--sndjy-glass:color-mix(in sr
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(main,#traichu,#greeting,#dock,header,#date-time,#weather,#search) {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks,#word-of-the-day) {background:var(--sndjy-glass)!important;box-shadow:none!important;border-color:rgba(255,255,255,.12);}
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#bookmarks ul,#bookmarks li,#word-container) {background:transparent!important;box-shadow:none!important;}
+
+/* Keep the shift report heading open to the wallpaper. */
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface .sndjy-shift-header {background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-shift-header .sndjy-shift-status {background:color-mix(in srgb,white calc(var(--sndjy-glass-opacity,55%) * .16),transparent)!important;box-shadow:none!important;border-color:rgba(255,255,255,.15);backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;-webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;}
+html[data-sndjy-theme="medshore"] #root .sndjy-shift-header p,html[data-sndjy-theme="medshore"] #root .sndjy-shift-status .text-slate-400 {color:#e2e8f0;text-shadow:0 1px 3px #0009;}
