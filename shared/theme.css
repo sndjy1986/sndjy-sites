@@ -26,3 +26,14 @@ html[data-sndjy-theme="medshore"] #root .sndjy-app-surface main {background-colo
 html[data-sndjy-theme="medshore"] #root .sndjy-camera :is(header,footer,.bg-slate-900) {background-color:rgba(23,23,23,.72)!important;}
 html[data-sndjy-theme="medshore"] #root .sndjy-app-surface :is(.bg-brand-bg,.bg-bg-main,.bg-brand-panel,.bg-bg-surface) {background-color:rgba(23,23,23,.72)!important;}
 html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-color"] {background-color:color-mix(in srgb,var(--sndjy-panel) 72%,transparent);}
+
+/* Shared decorative LEDs: steady illumination, never intercepts controls. */
+html[data-sndjy-theme] #xmas-lights {display:none!important;}
+#sndjy-led {position:fixed;inset:0 0 auto;display:flex;justify-content:space-around;align-items:flex-start;height:12px;z-index:10000;pointer-events:none;padding:0 5px;gap:2px;}
+#sndjy-led[hidden] {display:none!important;}
+#sndjy-led i {display:block;width:clamp(3px,.65vw,9px);height:9px;border-radius:45% 45% 60% 60%;background:var(--bulb);box-shadow:0 0 5px 2px var(--bulb),0 0 13px var(--bulb);flex-shrink:1;}
+html[data-sndjy-theme="medshore"] {--sndjy-glass:color-mix(in srgb,var(--sndjy-panel) var(--sndjy-glass-opacity,55%),transparent);}
+html[data-sndjy-theme="medshore"] body.sndjy-home main {background-color:transparent!important;backdrop-filter:none!important;}
+html[data-sndjy-theme="medshore"] body.sndjy-home :is(#dock,#greeting,section,.card,.widget) ,
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface :is(header,footer,.glass-panel,.bg-brand-panel,.bg-bg-surface,.bg-brand-bg,.bg-bg-main,.bg-slate-900,.bg-white,.rounded-2xl.border,.rounded-xl.border,.rounded-3xl.border) {background-color:var(--sndjy-glass)!important;backdrop-filter:blur(var(--sndjy-glass-blur,16px));-webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px));}
+html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-color"]:not(.sndjy-app-surface):not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-amber"]) {background-color:var(--sndjy-glass);}
