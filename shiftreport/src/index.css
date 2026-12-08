@@ -648,3 +648,16 @@ body.bold-text main input,
 body.bold-text main button {
   font-weight: 700;
 }
+
+/* Medshore uses the shared wallpaper and clear glass, not the legacy tactical shadows. */
+html[data-sndjy-theme="medshore"] .sndjy-shift-layout .sndjy-legacy-wallpaper {display:none!important;}
+html[data-sndjy-theme="medshore"] .sndjy-shift-layout .tactical-card,
+html[data-sndjy-theme="medshore"] .sndjy-shift-layout .tactical-card:hover {
+ background:rgba(255,255,255,.06)!important;
+ background:color-mix(in srgb,white calc(var(--sndjy-glass-opacity,55%) * .16),transparent)!important;
+ backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;
+ -webkit-backdrop-filter:blur(var(--sndjy-glass-blur,16px))!important;
+ box-shadow:none!important;
+ border-color:rgba(255,255,255,.16);
+}
+html[data-sndjy-theme="medshore"] .sndjy-shift-layout header {background:none!important;box-shadow:none!important;backdrop-filter:none!important;}
