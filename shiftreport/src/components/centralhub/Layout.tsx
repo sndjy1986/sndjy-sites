@@ -46,7 +46,7 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div
-      className="sndjy-app-surface h-screen bg-brand-bg text-text-main relative overflow-hidden font-sans transition-colors duration-500"
+      className="sndjy-app-surface sndjy-shift-layout h-screen bg-brand-bg text-text-main relative overflow-hidden font-sans transition-colors duration-500"
       data-theme={appTheme}
       style={{ backgroundColor: currentTheme.bg, color: currentTheme.textColor }}
     >
@@ -54,12 +54,12 @@ export function Layout({ children }: LayoutProps) {
       {activeBackgroundImage && (
         <>
           <div
-            className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none transition-opacity duration-1000"
+            className="sndjy-legacy-wallpaper fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none transition-opacity duration-1000"
             style={{ backgroundImage: `url(${activeBackgroundImage})`, filter: 'blur(var(--bg-blur, 2px))', transform: 'scale(1.06)' }}
           />
           {/* Subtle overlay to ensure UI elements remain legible */}
           <div
-            className="fixed inset-0 z-0 backdrop-blur-[2px] pointer-events-none"
+            className="sndjy-legacy-wallpaper fixed inset-0 z-0 backdrop-blur-[2px] pointer-events-none"
             style={{ backgroundColor: `${currentTheme.bg}99` }}
           />
         </>
