@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TRANSPORT_UNITS, QRV_UNITS, type Unit } from './distanceConstants';
-import { geocode, getMatrix } from './mapboxService';
+import { geocode, geocodeDestination, getMatrix } from './mapboxService';
 import ThemeModal, { type ThemeConfig, defaultTheme } from './ThemeModal';
 import XmasLights from './XmasLights';
 import { 
@@ -18,9 +18,11 @@ import {
 
 export default function App() {
   const [address, setAddress] = useState('');
+  const [matchedAddress, setMatchedAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
+  const [byTime, setByTime] = useState(false);
   const [transportResults, setTransportResults] = useState<Unit[]>(TRANSPORT_UNITS);
   const [qrvResults, setQrvResults] = useState<Unit[]>(QRV_UNITS);
 
@@ -73,39 +75,31 @@ export default function App() {
     setDarkMode(prev => !prev);
   };
 
-  const calculateDistances = async () => {
-    if (!address.trim()) return;
-    setLoading(true);
+  const clearResults = () => {
+    setMatchedAddress('');
     setError(null);
+    setTransportResults(TRANSPORT_UNITS);
+    setQrvResults(QRV_UNITS);
+  };
+
+  const calculateDistances = async () => {
+    if (loading || !address.trim()) return;
+    clearResults();
+    setLoading(true);
     try {
-      const destCoord = await geocode(address);
-      
-      const geocodeWithCache = async (addr: string): Promise<[number, number]> => {
-        return await geocode(addr);
-      };
+      const destination = await geocodeDestination(address);
+      setMatchedAddress(destination.place_name.replace(/, United States$/, ''));
 
-      const tCoords = await Promise.all(TRANSPORT_UNITS.map(u => geocodeWithCache(u.addr)));
-      const tMatrix = await getMatrix(destCoord, tCoords);
-      
-      const newTransport = TRANSPORT_UNITS.map((u, i) => ({
-        ...u,
-        distance: tMatrix.distances[i],
-        duration: tMatrix.durations[i]
-      })).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
-      
-      setTransportResults(newTransport);
-
-      const qCoords = await Promise.all(QRV_UNITS.map(u => geocodeWithCache(u.addr)));
-      const qMatrix = await getMatrix(destCoord, qCoords);
-      
-      const newQrv = QRV_UNITS.map((u, i) => ({
-        ...u,
-        distance: qMatrix.distances[i],
-        duration: qMatrix.durations[i]
-      })).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
-      
-      setQrvResults(newQrv);
-      
+      // Route each station once, then share its result across all assigned units.
+      const stations = [...new Set([...TRANSPORT_UNITS, ...QRV_UNITS].map(unit => unit.addr))];
+      const origins = await Promise.all(stations.map(geocode));
+      const matrix = await getMatrix(destination.center, origins);
+      const rank = (units: Unit[]) => units.map(unit => {
+        const index = stations.indexOf(unit.addr);
+        return { ...unit, distance: matrix.distances[index], duration: matrix.durations[index] };
+      }).sort((a, b) => a.distance - b.distance);
+      setTransportResults(rank(TRANSPORT_UNITS));
+      setQrvResults(rank(QRV_UNITS));
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -116,6 +110,11 @@ export default function App() {
       setLoading(false);
     }
   };
+
+  const byDuration = (a: Unit, b: Unit) => (a.duration ?? Infinity) - (b.duration ?? Infinity);
+  const quickest = transportResults[0]?.duration !== undefined
+    ? [...transportResults].sort(byDuration)[0] : undefined;
+  const ordered = (units: Unit[]) => byTime && quickest ? [...units].sort(byDuration) : units;
 
   const formatDuration = (secs?: number) => {
     if (secs === undefined) return '--';
@@ -227,7 +226,8 @@ export default function App() {
                 <input 
                   type="text" 
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  disabled={loading}
+                  onChange={(e) => { setAddress(e.target.value); clearResults(); }}
                   placeholder="Enter address, intersection, or landmark (e.g. 800 N Fant St, Anderson SC)..."
                   className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-gray-50 dark:bg-black/40 border border-gray-200 dark:border-white/15 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-slate-500 text-sm font-medium transition-all"
                   onKeyDown={(e) => e.key === 'Enter' && calculateDistances()}
@@ -259,6 +259,24 @@ export default function App() {
               </button>
             </div>
 
+            {matchedAddress && (
+              <p role="status" className="text-sm text-gray-800 dark:text-slate-200">
+                <strong>Matched destination</strong> · {matchedAddress}
+              </p>
+            )}
+            {quickest && (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-800 dark:text-slate-200">
+                <strong>Fastest transport · {quickest.name} · {formatDuration(quickest.duration)} · {formatDistance(quickest.distance)}</strong>
+                <label className="flex items-center gap-2">
+                  Sort both lists by
+                  <select value={byTime ? 'time' : 'distance'} onChange={e => setByTime(e.target.value === 'time')}
+                    className="rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-white/20 dark:bg-slate-900">
+                    <option value="distance">Mileage</option>
+                    <option value="time">Drive time</option>
+                  </select>
+                </label>
+              </div>
+            )}
             {error && (
               <div className="mt-2 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-rose-500" />
@@ -283,20 +301,20 @@ export default function App() {
                 </h2>
               </div>
               <span className="text-[10px] font-mono text-gray-500 dark:text-slate-400 uppercase">
-                Sorted by Mileage
+                {quickest && (byTime ? 'By drive time' : 'By mileage')}
               </span>
             </div>
 
             <div className="space-y-2.5">
-              {transportResults.map((unit, idx) => {
-                const isFastest = idx === 0 && unit.duration !== undefined;
+              {ordered(transportResults).map((unit, idx) => {
+                const isFirst = idx === 0 && unit.duration !== undefined;
                 return (
                   <div 
                     key={unit.name} 
                     style={dynamicCardStyle}
                     className={`p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-4 shadow-sm hover:shadow-md ${
                       !theme.cardBg 
-                        ? isFastest
+                        ? isFirst
                           ? 'bg-gradient-to-r from-rose-500/10 via-white to-white dark:from-rose-500/15 dark:via-[#111827] dark:to-[#111827] border-rose-500/40'
                           : 'bg-white dark:bg-[#101726]/90 border-gray-200/90 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20' 
                         : ''
@@ -304,7 +322,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                        isFastest 
+                        isFirst
                           ? 'bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/30' 
                           : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/20'
                       }`}>
@@ -315,9 +333,9 @@ export default function App() {
                           <h3 className="font-black text-sm text-gray-900 dark:text-white truncate">
                             {unit.name}
                           </h3>
-                          {isFastest && (
+                          {isFirst && (
                             <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/30">
-                              Closest
+                              {byTime ? 'Fastest' : 'Shortest'}
                             </span>
                           )}
                         </div>
@@ -356,20 +374,20 @@ export default function App() {
                 </h2>
               </div>
               <span className="text-[10px] font-mono text-gray-500 dark:text-slate-400 uppercase">
-                Sorted by Mileage
+                {quickest && (byTime ? 'By drive time' : 'By mileage')}
               </span>
             </div>
 
             <div className="space-y-2.5">
-              {qrvResults.map((unit, idx) => {
-                const isFastest = idx === 0 && unit.duration !== undefined;
+              {ordered(qrvResults).map((unit, idx) => {
+                const isFirst = idx === 0 && unit.duration !== undefined;
                 return (
                   <div 
                     key={unit.name} 
                     style={dynamicCardStyle}
                     className={`p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-4 shadow-sm hover:shadow-md ${
                       !theme.cardBg 
-                        ? isFastest
+                        ? isFirst
                           ? 'bg-gradient-to-r from-blue-500/10 via-white to-white dark:from-blue-500/15 dark:via-[#111827] dark:to-[#111827] border-blue-500/40'
                           : 'bg-white dark:bg-[#101726]/90 border-gray-200/90 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20' 
                         : ''
@@ -377,7 +395,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                        isFastest 
+                        isFirst
                           ? 'bg-blue-600 text-white border-blue-400 shadow-md shadow-blue-500/30' 
                           : 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/20'
                       }`}>
@@ -388,9 +406,9 @@ export default function App() {
                           <h3 className="font-black text-sm text-gray-900 dark:text-white truncate">
                             {unit.name}
                           </h3>
-                          {isFastest && (
+                          {isFirst && (
                             <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-600 dark:text-blue-300 border border-blue-500/30">
-                              Closest
+                              {byTime ? 'Fastest' : 'Shortest'}
                             </span>
                           )}
                         </div>

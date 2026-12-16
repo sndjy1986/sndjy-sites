@@ -1,5 +1,17 @@
 import { MAPBOX_TOKEN } from './distanceConstants';
 
+import { destinationQuery, selectDestination } from './destination';
+
+export async function geocodeDestination(input: string) {
+  const query = destinationQuery(input);
+  const params = new URLSearchParams({
+    access_token: MAPBOX_TOKEN, country: 'us', proximity: '-82.65,34.50',
+  });
+  const res = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?${params}`);
+  if (!res.ok) throw new Error('Address lookup failed. Please try again.');
+  return selectDestination(query, (await res.json()).features ?? []);
+}
+
 const geocodeCache: Record<string, [number, number]> = {};
 
 export const geocode = async (address: string): Promise<[number, number]> => {
@@ -43,6 +55,9 @@ export const getMatrix = async (dest: [number, number], origins: [number, number
         // Mapbox returns distances in meters, durations in seconds
         // convert distance to miles
         const distMeters = data.distances[idx][0];
+        if (!Number.isFinite(distMeters) || !Number.isFinite(data.durations[idx][0])) {
+          throw new Error('A station route was unavailable. Check the destination and try again.');
+        }
         const distMiles = distMeters * 0.000621371;
         
         const durationSecs = data.durations[idx][0];
