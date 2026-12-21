@@ -93,10 +93,7 @@ export type ShiftReportData = {
   pasteNotes: string;
   rosterImage?: string;
   otherEvents: string;
-  dispatch1: { cfs: string; code: string; units: string };
-  dispatch2: { cfs: string; code: string; units: string };
-  fr911_1: { cfs: string; unitsAdded: string; callDrop: string };
-  fr911_2: { cfs: string; unitsAdded: string; callDrop: string };
+  supervisorDocumentation: string;
   floorsVacuumed: string;
   pictureSent: string;
   computersRestarted: string;
@@ -138,10 +135,7 @@ export const INITIAL_DATA: ShiftReportData = {
   pasteNotes: "",
   rosterImage: "",
   otherEvents: "",
-  dispatch1: { cfs: '', code: '', units: '' },
-  dispatch2: { cfs: '', code: '', units: '' },
-  fr911_1: { cfs: '', unitsAdded: '', callDrop: '' },
-  fr911_2: { cfs: '', unitsAdded: '', callDrop: '' },
+  supervisorDocumentation: "",
   floorsVacuumed: "NO",
   pictureSent: "NO",
   computersRestarted: "NO"

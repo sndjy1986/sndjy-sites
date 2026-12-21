@@ -100,56 +100,6 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
   // Custom Box Prompt Label Color & Size Configuration synced with ThemeSelectorModal
   const [labelStyle, setLabelStyle] = useState<LabelStyleConfig>(getSavedLabelStyle);
 
-  const parseTime = (timeStr: string) => {
-    if (!timeStr) return null;
-    const [h, m, s = 0] = timeStr.split(':').map(Number);
-    return (h * 3600) + (m * 60) + s;
-  };
-
-  const getDiff = (d: { code: string, units: string }) => {
-    const codeTime = parseTime(d.code);
-    const unitsTime = parseTime(d.units);
-    if (codeTime === null || unitsTime === null) return null;
-    let diff = unitsTime - codeTime;
-    if (diff < 0) diff += 24 * 3600;
-    return diff;
-  };
-
-  const getFrDiff = (d: { unitsAdded: string, callDrop: string }) => {
-    const time1 = parseTime(d.unitsAdded);
-    const time2 = parseTime(d.callDrop);
-    if (time1 === null || time2 === null) return null;
-    let diff = time2 - time1;
-    if (diff < 0) diff += 24 * 3600;
-    return diff;
-  };
-
-  const formatSecs = (s: number | null) => {
-    if (s === null) return '--';
-    const m = Math.floor(s / 60);
-    const sec = Math.floor(s % 60);
-    return `${m}m ${sec}s`;
-  };
-
-  const diff1 = getDiff(data.dispatch1 || INITIAL_DATA.dispatch1);
-  const diff2 = getDiff(data.dispatch2 || INITIAL_DATA.dispatch2);
-  
-  let averageDiff: number | null = null;
-  if (diff1 !== null && diff2 !== null) {
-    averageDiff = (diff1 + diff2) / 2;
-  } else if (diff1 !== null) {
-    averageDiff = diff1;
-  } else if (diff2 !== null) {
-    averageDiff = diff2;
-  }
-
-  const frDiff1 = getFrDiff(data.fr911_1 || INITIAL_DATA.fr911_1);
-  const frDiff2 = getFrDiff(data.fr911_2 || INITIAL_DATA.fr911_2);
-  
-  const frAverageDiff = (frDiff1 !== null && frDiff2 !== null) 
-    ? (frDiff1 + frDiff2) / 2 
-    : (frDiff1 !== null ? frDiff1 : frDiff2);
-
   const handleRosterPaste = useCallback((e: React.ClipboardEvent) => {
     const items = e.clipboardData?.items;
     if (!items) return;
@@ -563,35 +513,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
       addSection("Other Events", data.otherEvents);
     }
 
-    const formatTimeRow = (label: string, cfs: string, t1: string, t2: string, diff: string) => {
-      if (!cfs && !t1 && !t2) return null;
-      return `${label} - CFS: ${cfs || 'N/A'} | Times: ${t1 || '--'} to ${t2 || '--'} | Diff: ${diff}`;
-    };
-
-    const dispatch1 = data.dispatch1 || INITIAL_DATA.dispatch1;
-    const dispatch2 = data.dispatch2 || INITIAL_DATA.dispatch2;
-    const fr911_1 = data.fr911_1 || INITIAL_DATA.fr911_1;
-    const fr911_2 = data.fr911_2 || INITIAL_DATA.fr911_2;
-
-    const dispatchLines = [
-      formatTimeRow("Check 1", dispatch1.cfs, dispatch1.code, dispatch1.units, formatSecs(diff1)),
-      formatTimeRow("Check 2", dispatch2.cfs, dispatch2.code, dispatch2.units, formatSecs(diff2))
-    ].filter(Boolean) as string[];
-
-    if (dispatchLines.length > 0) {
-      dispatchLines.push(`Average Difference: ${formatSecs(averageDiff)}`);
-      addSection("Random Dispatch Time Checks", dispatchLines);
-    }
-
-    const fr911Lines = [
-      formatTimeRow("FR911 1", fr911_1.cfs, fr911_1.unitsAdded, fr911_1.callDrop, formatSecs(frDiff1)),
-      formatTimeRow("FR911 2", fr911_2.cfs, fr911_2.unitsAdded, fr911_2.callDrop, formatSecs(frDiff2))
-    ].filter(Boolean) as string[];
-
-    if (fr911Lines.length > 0) {
-      fr911Lines.push(`Average Difference: ${formatSecs(frAverageDiff)}`);
-      addSection("FR911 Times", fr911Lines);
-    }
+    addSection("Supervisor Inquiries/Documentation", data.supervisorDocumentation);
 
     return reportParts.join("\n");
   };
@@ -1131,141 +1053,6 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                 </section>
               )}
 
-              {/* Dispatch & FR911 Time Checks */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-                <section className="tactical-card p-4 sm:p-6 space-y-4 group">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                     <h2 
-                       style={{ color: labelStyle.color }}
-                       className="text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-3 transition-colors"
-                     >
-                        <Clock className="w-4 h-4" /> Random Dispatch Time Checks
-                     </h2>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    {[
-                      { state: data.dispatch1 || INITIAL_DATA.dispatch1, setter: (val: any) => setData(p => ({ ...p, dispatch1: val })), diff: diff1 },
-                      { state: data.dispatch2 || INITIAL_DATA.dispatch2, setter: (val: any) => setData(p => ({ ...p, dispatch2: val })), diff: diff2 }
-                    ].map((item, idx) => (
-                      <div 
-                        key={idx}
-                        className="p-3 rounded border border-white/10 bg-[#0b0f17]/50 flex flex-wrap gap-3 items-end"
-                      >
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">CFS Number</label>
-                          <input 
-                            type="text" 
-                            value={item.state.cfs} 
-                            onChange={e => item.setter({ ...item.state, cfs: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Code Added</label>
-                          <input 
-                            type="time" 
-                            step="1"
-                            value={item.state.code} 
-                            onChange={e => item.setter({ ...item.state, code: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Units Added</label>
-                          <input 
-                            type="time" 
-                            step="1"
-                            value={item.state.units} 
-                            onChange={e => item.setter({ ...item.state, units: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Difference</label>
-                          <div className="px-2 py-1.5 font-bold text-base text-indigo-400">
-                            {formatSecs(item.diff)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    
-                    <div className="p-3 rounded border border-white/10 bg-black/40 flex justify-end items-center gap-4">
-                      <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Average:</div>
-                      <div className="text-lg font-black text-indigo-400">
-                        {formatSecs(averageDiff)}
-                      </div>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="tactical-card p-4 sm:p-6 space-y-4 group">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                     <h2 
-                       style={{ color: labelStyle.color }}
-                       className="text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-3 transition-colors"
-                     >
-                        <Clock className="w-4 h-4" /> FR911 Times
-                     </h2>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    {[
-                      { state: data.fr911_1 || INITIAL_DATA.fr911_1, setter: (val: any) => setData(p => ({ ...p, fr911_1: val })), diff: frDiff1 },
-                      { state: data.fr911_2 || INITIAL_DATA.fr911_2, setter: (val: any) => setData(p => ({ ...p, fr911_2: val })), diff: frDiff2 }
-                    ].map((item, idx) => (
-                      <div 
-                        key={idx}
-                        className="p-3 rounded border border-white/10 bg-[#0b0f17]/50 flex flex-wrap gap-3 items-end"
-                      >
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">CFS Number</label>
-                          <input 
-                            type="text" 
-                            value={item.state.cfs} 
-                            onChange={e => item.setter({ ...item.state, cfs: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Units Added</label>
-                          <input 
-                            type="time" 
-                            step="1"
-                            value={item.state.unitsAdded} 
-                            onChange={e => item.setter({ ...item.state, unitsAdded: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col flex-1 min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">FR911 Call Drop</label>
-                          <input 
-                            type="time" 
-                            step="1"
-                            value={item.state.callDrop} 
-                            onChange={e => item.setter({ ...item.state, callDrop: e.target.value })} 
-                            className="w-full tactical-input p-2 text-xs font-mono text-white bg-[#0b0f17]"
-                          />
-                        </div>
-                        <div className="flex flex-col min-w-[80px]">
-                          <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black mb-1">Difference</label>
-                          <div className="px-2 py-1.5 font-bold text-base text-indigo-400">
-                            {formatSecs(item.diff)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    
-                    <div className="p-3 rounded border border-white/10 bg-black/40 flex justify-end items-center gap-4">
-                      <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Average:</div>
-                      <div className="text-lg font-black text-indigo-400">
-                        {formatSecs(frAverageDiff)}
-                      </div>
-                    </div>
-                  </div>
-                </section>
-              </div>
-
               {/* Shift Duties & Station Checklist Box (End of Shift Only) */}
               {data.reportType === "End of Shift Report" && (
                 <div className="tactical-card p-6 sm:p-8 space-y-6 group border border-indigo-500/30 bg-gradient-to-br from-indigo-950/20 via-[#0b0f17] to-black/60 shadow-xl shadow-indigo-950/20 animate-in fade-in duration-300">
@@ -1320,6 +1107,26 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                   </div>
                 </div>
               )}
+
+              <section className="tactical-card p-4 sm:p-6 space-y-4 group">
+                <h2
+                  id="supervisor-documentation-label"
+                  style={{ color: labelStyle.color }}
+                  className="text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-3 border-b border-white/10 pb-4 transition-colors"
+                >
+                  <FileText className="w-4 h-4 shrink-0" /> Supervisor Inquiries/Documentation
+                </h2>
+                <textarea
+                  name="supervisorDocumentation"
+                  aria-labelledby="supervisor-documentation-label"
+                  value={data.supervisorDocumentation}
+                  onChange={handleChange}
+                  onKeyDown={handleTextareaTab}
+                  rows={6}
+                  className="w-full tactical-input p-4 text-xs font-mono text-white bg-[#0b0f17] resize-y leading-relaxed"
+                  placeholder="Document supervisor inquiries, follow-up actions, and other relevant details..."
+                />
+              </section>
 
               {/* Actions Footer Bar */}
               <div className="tactical-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
