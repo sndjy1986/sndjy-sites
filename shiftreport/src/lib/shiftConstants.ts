@@ -94,9 +94,6 @@ export type ShiftReportData = {
   rosterImage?: string;
   otherEvents: string;
   supervisorDocumentation: string;
-  floorsVacuumed: string;
-  pictureSent: string;
-  computersRestarted: string;
 };
 
 export const DEFAULT_ZULU_OPTIONS: string[] = [
@@ -135,8 +132,5 @@ export const INITIAL_DATA: ShiftReportData = {
   pasteNotes: "",
   rosterImage: "",
   otherEvents: "",
-  supervisorDocumentation: "",
-  floorsVacuumed: "NO",
-  pictureSent: "NO",
-  computersRestarted: "NO"
+  supervisorDocumentation: ""
 };
