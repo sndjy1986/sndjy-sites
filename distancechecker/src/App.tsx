@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { TRANSPORT_UNITS, QRV_UNITS, type Unit } from './distanceConstants';
 import { geocode, geocodeDestination, getMatrix } from './mapboxService';
 import ThemeModal, { type ThemeConfig, defaultTheme } from './ThemeModal';
-import XmasLights from './XmasLights';
 import { 
   Settings, 
   Ambulance, 
@@ -142,8 +141,6 @@ export default function App() {
       }`}
       style={dynamicAppStyle}
     >
-      {/* Seasonal Christmas lights */}
-      <XmasLights />
 
       {/* Background ambient lighting */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">

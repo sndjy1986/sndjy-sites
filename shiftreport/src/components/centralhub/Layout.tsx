@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { useTerminal } from '../../context/TerminalContext';
 import { EmergencyBackground } from './EmergencyBackground';
-import XmasLights from '../XmasLights';
 import { DisplaySettings } from '../DisplaySettings';
 import { THEME_LIST } from './ThemeSelectorModal';
 import { motion, AnimatePresence } from 'motion/react';
@@ -71,7 +70,6 @@ export function Layout({ children }: LayoutProps) {
 
       <EmergencyBackground />
 
-      <XmasLights />
       <DisplaySettings />
 
       {!isStandalone && <Sidebar />}

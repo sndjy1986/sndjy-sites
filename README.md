@@ -10,6 +10,9 @@ deployed as its own Cloudflare project from this repo.
 | `dotcamera/` | dotcamera.sndjy.us | Vite + React + TS | `npm run build` | `dotcamera/dist` |
 | `shiftreport/` | shiftreport.sndjy.us | Vite + React (Firebase) | `npm run build` | `shiftreport/dist` |
 
+The sites share their appearance menu and configurable New Year's fireworks.
+See [shared/README.md](shared/README.md) for the effect, controls, and saved settings.
+
 ## Cloudflare setup (per site)
 
 Create/connect one Pages (or Workers) project per folder against this repo:

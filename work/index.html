@@ -198,66 +198,6 @@
       border-color: #66b3ff;
     }
 
-    /* ===== XMAS LIGHTS (seasonal - remove after holidays) ===== */
-    #xmas-lights {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 9990;
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-start;
-      padding: 0 6px 10px;
-      border-top: 2px solid #0a3d1a;
-      background: transparent;
-      pointer-events: none;
-    }
-    #xmas-lights .bulb {
-      position: relative;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      margin-top: 5px;
-      animation: bulb-blink 1.6s ease-in-out infinite;
-    }
-    #xmas-lights .bulb:nth-child(odd) {
-      margin-top: 13px;
-    }
-    #xmas-lights .bulb::before {
-      content: "";
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      width: 2px;
-      height: 5px;
-      margin-left: -1px;
-      background: #0a3d1a;
-    }
-    #xmas-lights .bulb:nth-child(odd)::before {
-      height: 13px;
-    }
-    #xmas-lights .b0 { background: #ff3b3b; box-shadow: 0 0 6px 2px #ff3b3b, 0 0 18px 7px rgba(255,45,45,.9); }
-    #xmas-lights .b1 { background: #3bff6e; box-shadow: 0 0 6px 2px #3bff6e, 0 0 18px 7px rgba(45,255,94,.9); }
-    #xmas-lights .b2 { background: #ffdd3b; box-shadow: 0 0 6px 2px #ffdd3b, 0 0 18px 7px rgba(255,214,45,.9); }
-    #xmas-lights .b3 { background: #3ba8ff; box-shadow: 0 0 6px 2px #3ba8ff, 0 0 18px 7px rgba(45,155,255,.9); }
-    #xmas-lights .b4 { background: #ff3bf5; box-shadow: 0 0 6px 2px #ff3bf5, 0 0 18px 7px rgba(255,45,242,.9); }
-    #xmas-lights .b5 { background: #fffbef; box-shadow: 0 0 6px 2px #fffbef, 0 0 18px 7px rgba(255,251,239,.9); }
-    @keyframes bulb-blink {
-      0%, 100% { opacity: 1; filter: brightness(1.6); }
-      50% { opacity: .25; filter: brightness(.5); }
-    }
-    @keyframes bulb-flicker {
-      0%, 100% { opacity: 1; filter: brightness(1.6); }
-      15% { opacity: .3; filter: brightness(.6); }
-      30% { opacity: 1; filter: brightness(1.4); }
-      55% { opacity: .45; filter: brightness(.7); }
-      70% { opacity: 1; filter: brightness(1.5); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #xmas-lights .bulb { animation: none; }
-    }
-
     /* ===== BACKGROUND BLUR SETTINGS ===== */
     #blur-gear {
       position: fixed;
@@ -337,8 +277,9 @@
       color: #fff;
     }
   </style>
-<link rel="stylesheet" href="/shared/theme.css?v=10">
-<script defer src="/shared/theme.js?v=10"></script>
+<link rel="stylesheet" href="/shared/theme.css?v=11">
+<script defer src="/shared/theme.js?v=11"></script>
+<script defer src="/shared/fireworks.js?v=11"></script>
 </head>
 
 <body class="sndjy-home">
@@ -527,24 +468,6 @@
     });
   </script>
 
-  <!-- ===== XMAS LIGHTS (seasonal - remove after holidays) ===== -->
-  <div id="xmas-lights" aria-hidden="true"></div>
-  <script>
-    (function () {
-      var strand = document.getElementById('xmas-lights');
-      if (!strand) return;
-      var count = 28;
-      for (var i = 0; i < count; i++) {
-        var bulb = document.createElement('div');
-        bulb.className = 'bulb b' + (i % 6);
-        bulb.style.animationName = Math.random() < 0.5 ? 'bulb-blink' : 'bulb-flicker';
-        bulb.style.animationDuration = (0.5 + Math.random() * 1.6).toFixed(2) + 's';
-        bulb.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
-        strand.appendChild(bulb);
-      }
-    })();
-  </script>
-
   <!-- ===== BACKGROUND BLUR SETTINGS ===== -->
   <button id="blur-gear" title="Background settings" aria-label="Background settings">⚙️</button>
   <div id="blur-panel">
@@ -597,91 +520,5 @@
     })();
   </script>
 
-  <script>
-(() => {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const colors = ['#ffd166', '#ff80a6', '#7ddfff', '#b8a5ff'];
-  const overlay = document.createElement('div');
-  overlay.setAttribute('aria-hidden', 'true');
-  Object.assign(overlay.style, {
-    position: 'fixed',
-    inset: '0',
-    overflow: 'hidden',
-    pointerEvents: 'none',
-    zIndex: '9989',
-  });
-  let timer;
-
-  function isNewYearsDisplayDay(now) {
-    return now.getMonth() === 11 && now.getDate() === 25;
-  }
-
-  async function animateSpark(x, y, color, size, keyframes, duration) {
-    const spark = document.createElement('div');
-    Object.assign(spark.style, {
-      position: 'absolute',
-      left: x + 'px',
-      top: y + 'px',
-      width: size + 'px',
-      height: size + 'px',
-      borderRadius: '50%',
-      background: color,
-      boxShadow: '0 0 8px ' + color,
-    });
-    overlay.append(spark);
-    await spark.animate(keyframes, { duration, easing: 'ease-out' }).finished;
-    const wasVisible = spark.isConnected;
-    spark.remove();
-    return wasVisible;
-  }
-
-  async function launch() {
-    const { clientWidth: width, clientHeight: height } = overlay;
-    const x = width * (0.2 + Math.random() * 0.6);
-    const rise = height * (0.45 + Math.random() * 0.3);
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    const reachedBurst = await animateSpark(x, height, '#fff3bf', 5, [
-      { transform: 'translateY(0) scaleY(4)' },
-      { transform: `translateY(-${rise}px) scaleY(1)` },
-    ], 900);
-
-    if (!reachedBurst) return;
-    const radius = Math.min(width, height) * 0.19;
-    for (let i = 0; i < 24; i++) {
-      const angle = i * Math.PI / 12;
-      const distance = radius * (0.5 + Math.random() * 0.5);
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance;
-      animateSpark(x, height - rise, color, 4, [
-        { transform: 'translate(0, 0)', opacity: 1 },
-        { transform: `translate(${dx * 0.75}px, ${dy * 0.75}px)`, opacity: 0.8, offset: 0.55 },
-        { transform: `translate(${dx}px, ${dy + 24}px)`, opacity: 0 },
-      ], 1200);
-    }
-  }
-
-  function schedule(delay) {
-    clearTimeout(timer);
-    const now = new Date();
-    const active = isNewYearsDisplayDay(now) && !reducedMotion.matches && !document.hidden;
-    if (active && !overlay.isConnected) document.body.append(overlay);
-    if (!active) {
-      overlay.remove();
-      overlay.replaceChildren();
-    }
-    // Recheck the local date at midnight, including when the page stays open overnight.
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const timeToMidnight = midnight - now;
-    timer = setTimeout(() => {
-      if (active && !document.hidden && !reducedMotion.matches && isNewYearsDisplayDay(new Date())) launch();
-      schedule(15000 + Math.random() * 15000);
-    }, active ? Math.min(delay, timeToMidnight) : timeToMidnight);
-  }
-
-  reducedMotion.addEventListener('change', () => schedule(3000));
-  document.addEventListener('visibilitychange', () => schedule(3000));
-  schedule(3000);
-})();
-  </script>
 </body>
 </html>

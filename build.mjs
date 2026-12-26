@@ -16,8 +16,8 @@ cpSync('shared',resolve(out,'shared'),{recursive:true});
   const file=resolve(out,app,'index.html');
   let html=readFileSync(file,'utf8');
   html=html.replaceAll('/'+app+'/shared/','/shared/');
-  html=html.replace(/<link[^>]*href="\/shared\/theme\.css"[^>]*>/g,'').replace(/<script[^>]*src="\/shared\/theme\.js"[^>]*><\/script>/g,'');
-  html=html.replace('</head>','<link rel="stylesheet" href="/shared/theme.css?v=10"><script defer src="/shared/theme.js?v=10"></script></head>');
+  html=html.replace(/<link[^>]*href="\/shared\/theme\.css(?:\?[^"]*)?"[^>]*>/g,'').replace(/<script[^>]*src="\/shared\/(?:theme|fireworks)\.js(?:\?[^"]*)?"[^>]*><\/script>/g,'');
+  html=html.replace('</head>','<link rel="stylesheet" href="/shared/theme.css?v=11"><script defer src="/shared/theme.js?v=11"></script><script defer src="/shared/fireworks.js?v=11"></script></head>');
   writeFileSync(file,html);
  }
 
