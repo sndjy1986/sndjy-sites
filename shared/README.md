@@ -23,7 +23,7 @@ If storage is blocked, controls still work for the current page.
 The `screensaver` field is authoritative. Old settings migrate as follows:
 snow enabled selects Snow (including when both effects were enabled), otherwise
 fireworks enabled selects Fireworks, and an explicit disabled preference stays
-Off. With no saved preference, Snow is selected. Derived `snow` and `fireworks`
+Off. With no saved preference, Snow and the Medshore theme are selected. Derived `snow` and `fireworks`
 flags remain for compatibility with older cached pages. Existing theme, glass,
 wallpaper, and effect settings are preserved.
 

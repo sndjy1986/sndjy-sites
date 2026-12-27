@@ -44,7 +44,7 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
 
   function normalize(raw) {
     const s = { ...raw };
-    s.theme = Object.hasOwn(themes, s.theme) ? s.theme : 'stealth';
+    s.theme = Object.hasOwn(themes, s.theme) ? s.theme : 'medshore';
     s.blur = number(s.blur ?? 8, 0, 30, 8);
     s.glassBlur = number(s.glassBlur ?? 16, 0, 32, 16);
     s.glassOpacity = number(s.glassOpacity ?? 55, 15, 95, 55);
