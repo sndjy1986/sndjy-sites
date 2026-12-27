@@ -11,7 +11,8 @@ deployed as its own Cloudflare project from this repo.
 | `shiftreport/` | shiftreport.sndjy.us | Vite + React (Firebase) | `npm run build` | `shiftreport/dist` |
 
 The four pages under work.sndjy.us share their appearance menu and a
-**Screensaver** dropdown with Off, Snow, and Fireworks. Selection and settings
+**Screensaver** dropdown with Off, Snow, Fireworks, Easter, July 4th, Halloween,
+Thanksgiving, and Christmas lights. Selection and settings
 sync across navigation and open tabs in the same browser.
 See [shared/README.md](shared/README.md) for the effect, controls, and saved settings.
 

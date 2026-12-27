@@ -7,7 +7,8 @@
     gold: ['#ffe5a0', '#ffc857', '#fff5dd', '#cbd9ed'],
     electric: ['#65efff', '#c297ff', '#ff75d8', '#719cff'],
     sunset: ['#ffbd69', '#ff7c80', '#ffa5d1', '#ffe5b4'],
-    ice: ['#b8f2ff', '#7abaff', '#eefaff', '#b0a1ff']
+    ice: ['#b8f2ff', '#7abaff', '#eefaff', '#b0a1ff'],
+    patriotic: ['#ff5366', '#ffffff', '#5b9dff']
   };
   const canvas = document.createElement('canvas');
   canvas.id = 'sndjy-fireworks';
@@ -111,8 +112,16 @@
         vy: Math.sin(angle) * speed * (style === 'ring' ? 0.65 : 1),
         gravity: style === 'willow' ? 33 : 45,
         life: style === 'willow' ? random(2.5, 3.6) : random(1.1, 2.1),
-        age: 0, color, size: random(0.7, 1.4), trail: style === 'willow', seed: random(0, 30)
+        age: 0, color: settings.patriotic ? pick(palettes.patriotic) : color,
+        size: random(0.7, 1.4), trail: style === 'willow', seed: random(0, 30)
       });
+    }
+    if (settings.patriotic) {
+      for (let i = 0; i < 12 + settings.density * 4; i++) {
+        addParticle({ x, y, previousX: x, previousY: y, vx: random(-70, 70), vy: random(-80, 30),
+          gravity: 30, life: random(3, 5), age: 0, color: pick(palettes.patriotic),
+          size: random(3, 5), star: true, seed: random(0, 30) });
+      }
     }
   }
 
@@ -223,7 +232,22 @@
         context.lineTo(particle.x, particle.y + 4);
         context.stroke();
       }
-      spark(particle.x, particle.y, particle.size, particle.color, alpha);
+      if (particle.star) {
+        context.save();
+        context.translate(particle.x, particle.y);
+        context.rotate(particle.age + particle.seed);
+        context.globalAlpha = alpha * settings.brightness;
+        context.fillStyle = particle.color;
+        context.beginPath();
+        for (let j = 0; j < 10; j++) {
+          const radius = particle.size * (j % 2 ? 0.45 : 1);
+          const angle = j * Math.PI / 5 - Math.PI / 2;
+          context.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+        }
+        context.closePath();
+        context.fill();
+        context.restore();
+      } else spark(particle.x, particle.y, particle.size, particle.color, alpha);
     }
     context.globalAlpha = 1;
     canvas.dataset.particles = String(particles.length);
@@ -269,15 +293,22 @@
 
   function configure() {
     const saved = window.sndjyAppearance?.read() || {};
+    const patriotic = saved.screensaver === 'july4';
+    // Clear a previous scene before changing its colors and launch schedule.
+    if (settings.enabled && settings.patriotic !== patriotic) {
+      settings.enabled = false;
+      reconcile();
+    }
     settings = {
-      enabled: saved.screensaver === 'fireworks',
-      palette: palettes[saved.fireworkPalette] ? saved.fireworkPalette : 'celebration',
-      density: clamp(saved.fireworkDensity, 1, 5, 2),
-      size: clamp(saved.fireworkSize, 50, 150, 100) / 100,
-      brightness: clamp(saved.fireworkBrightness, 25, 100, 75) / 100,
-      frequency: clamp(saved.fireworkFrequency, 1, 5, 3),
+      enabled: saved.screensaver === 'fireworks' || patriotic,
+      patriotic,
+      palette: patriotic ? 'patriotic' : palettes[saved.fireworkPalette] ? saved.fireworkPalette : 'celebration',
+      density: clamp(patriotic ? saved.julyDensity : saved.fireworkDensity, 1, 5, 2),
+      size: clamp(patriotic ? saved.julySize : saved.fireworkSize, 50, 150, 100) / 100,
+      brightness: clamp(patriotic ? saved.julyBrightness : saved.fireworkBrightness, 25, 100, 75) / 100,
+      frequency: clamp(patriotic ? saved.julyFrequency : saved.fireworkFrequency, 1, 5, 3),
       style: ['mixed', 'chrysanthemum', 'willow', 'ring'].includes(saved.fireworkStyle) ? saved.fireworkStyle : 'mixed',
-      year: saved.fireworkYear ?? true
+      year: !patriotic && (saved.fireworkYear ?? true)
     };
     canvas.dataset.palette = settings.palette;
     canvas.dataset.style = settings.style;

@@ -35,6 +35,9 @@ html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-c
 #sndjy-snow {position:fixed;inset:0;width:100%;height:100%;z-index:9991;pointer-events:none;contain:strict;}
 #sndjy-snow[hidden] {display:none!important;}
 @media(prefers-reduced-motion:reduce){#sndjy-snow{display:none!important;}}
+#sndjy-holidays {position:fixed;inset:0;width:100%;height:100%;z-index:9991;pointer-events:none;contain:strict;}
+#sndjy-holidays[hidden] {display:none!important;}
+@media(prefers-reduced-motion:reduce){#sndjy-holidays{display:none!important;}}
 html[data-sndjy-theme="medshore"] {--sndjy-glass:color-mix(in srgb,var(--sndjy-panel) var(--sndjy-glass-opacity,55%),transparent);}
 html[data-sndjy-theme="medshore"] body.sndjy-home main {background-color:transparent!important;backdrop-filter:none!important;}
 html[data-sndjy-theme="medshore"] body.sndjy-home :is(#dock,#greeting,section,.card,.widget) ,

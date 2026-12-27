@@ -2,8 +2,9 @@
 
 ## Screensavers
 
-The appearance gear has a **Screensaver** dropdown with **Off**, **Snow**, and
-**Fireworks**. Selection and effect settings sync across the homepage, distance
+The appearance gear has a **Screensaver** dropdown with **Off**, **Snow**,
+**Fireworks**, **Easter**, **July 4th**, **Halloween**, **Thanksgiving**, and
+**Christmas lights**. Selection and effect settings sync across the homepage, distance
 checker, shift report, and camera pages, including open tabs in this browser.
 Only the selected effect's controls are shown. Snow includes snowfall, wind,
 accumulation, and a button to clear settled snow. Hover near settled snow to

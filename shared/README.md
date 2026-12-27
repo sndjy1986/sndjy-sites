@@ -1,15 +1,16 @@
 # Shared appearance and screensavers
 
 The homepage, distance checker, shift report, and DOT cameras under
-`work.sndjy.us` all load `theme.css`, `theme.js`, `fireworks.js`, and `snow.js`
+`work.sndjy.us` all load `theme.css`, `theme.js`, `fireworks.js`, `snow.js`, and `holidays.js`
 from `/shared/`. The root build copies the shared files and restores their
 absolute URLs after Vite builds the three apps. Update the asset version in
 the four HTML entry points and `build.mjs` when changing shared assets.
 
 ## Screensaver selection and synchronization
 
-The appearance gear has one **Screensaver** dropdown: **Off**, **Snow**, or
-**Fireworks**. Only the selected effect runs and only its controls are shown.
+The appearance gear has one **Screensaver** dropdown: **Off**, **Snow**,
+**Fireworks**, **Easter**, **July 4th**, **Halloween**, **Thanksgiving**, or
+**Christmas lights**. Only the selected effect runs and only its controls are shown.
 Themes, wallpapers, background blur, and glass controls remain available under
 **Theme & background**. Each effect keeps its settings when switching away.
 
@@ -47,6 +48,29 @@ burst size, brightness, and a switch for the sparkling 2027 burst. Preview
 buttons launch an ordinary burst or the year burst. Rockets rise before
 bursting; year particles form **2027**, hold briefly, and drift away as embers.
 The year burst appears near the start and periodically afterward.
+
+## Holidays
+
+- **Easter:** decorated pastel eggs and petals drift with an adjustable breeze.
+  Optional bunny visitors hop along visible panel tops. Amount and breeze save
+  separately from the other effects.
+- **July 4th:** red, white, and blue rockets and bursts with tumbling star
+  confetti. Launch rate, confetti density, burst size, and brightness have their
+  own settings. This mode never schedules the New Year's digit burst.
+- **Halloween:** translucent ghosts and flapping bats drift past; cobwebs hang
+  from panel corners and quiver near the pointer. Amount, speed, and cobwebs
+  can be adjusted.
+- **Thanksgiving:** autumn leaves tumble in an adjustable wind, collect on the
+  same panel ledges as snow, and scatter when brushed. Optional pumpkins and
+  acorns add harvest details. Collection can be disabled or cleared separately.
+- **Christmas lights:** a curved wire and glowing bulbs span the top edge.
+  Choose multicolor, warm white, ice blue, or red/green; steady, twinkle, or
+  chasing patterns; brightness; and bulb count. Bulbs sway near the pointer.
+
+`holidays.js` renders Easter, Halloween, Thanksgiving, and lights; July 4th uses
+the existing fireworks renderer with a dedicated palette and star particles.
+Holiday sprites are drawn locally and cached. Each scene stops when switching
+away, clears its transient particles, and retains its controls for next time.
 
 Both effects use silent, transparent canvases that never intercept links,
 forms, or camera controls. Animation pauses for hidden tabs and reduced motion.
