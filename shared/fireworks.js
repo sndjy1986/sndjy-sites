@@ -21,6 +21,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const sprites = new Map();
   const yearMasks = new Map();
+  let flagTexture;
   let settings = {};
   let width = 0;
   let height = 0;
@@ -163,6 +164,81 @@
     context.drawImage(sprite(color), x - size * 4, y - size * 4, size * 8, size * 8);
   }
 
+  function americanFlag() {
+    if (flagTexture) return flagTexture;
+    const image = document.createElement('canvas');
+    image.width = 380; image.height = 200;
+    const c = image.getContext('2d');
+    for (let row = 0; row < 13; row++) {
+      c.fillStyle = row % 2 ? '#fffaf1' : '#bf3545';
+      c.fillRect(0, row * 200 / 13, 380, 200 / 13 + 1);
+    }
+    const unionWidth = 152;
+    const unionHeight = 200 * 7 / 13;
+    c.fillStyle = '#203d73'; c.fillRect(0, 0, unionWidth, unionHeight);
+    c.fillStyle = '#fffaf1';
+    for (let row = 0; row < 9; row++) {
+      const count = row % 2 ? 5 : 6;
+      for (let column = 0; column < count; column++) {
+        const x = (column + (row % 2 ? 1 : 0.5)) * unionWidth / 6;
+        const y = (row + 0.5) * unionHeight / 9;
+        c.beginPath();
+        for (let point = 0; point < 10; point++) {
+          const angle = point * Math.PI / 5 - Math.PI / 2;
+          const radius = point % 2 ? 1.6 : 3.8;
+          c.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+        }
+        c.closePath(); c.fill();
+      }
+    }
+    flagTexture = image;
+    return image;
+  }
+
+  function paintFlags() {
+    const flagWidth = Math.min(150, width * 0.23);
+    const flagHeight = flagWidth / 1.9;
+    const margin = width < 640 ? 12 : 22;
+    const poleBottom = height - Math.max(16, margin);
+    const poleTop = poleBottom - flagHeight - (width < 640 ? 56 : 72);
+    context.save();
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 0.75 + settings.brightness * 0.25;
+    const texture = americanFlag();
+    for (const [side, x] of [[0, margin], [1, width - margin - flagWidth]]) {
+      const pole = context.createLinearGradient(x - 2, 0, x + 2, 0);
+      pole.addColorStop(0, '#786e57'); pole.addColorStop(0.5, '#ece3c8'); pole.addColorStop(1, '#928162');
+      context.fillStyle = pole; context.fillRect(x - 1.5, poleTop, 3, poleBottom - poleTop);
+      context.fillStyle = '#d8bd7a'; context.beginPath();
+      context.arc(x, poleTop - 2, 3, 0, Math.PI * 2); context.fill();
+      const y = poleTop + 8;
+      const amplitude = flagHeight * 0.09;
+      const wave = u => (Math.sin(u * 9 - elapsed * 3.5 + side * 0.7)
+        + Math.sin(u * 18 - elapsed * 5.2) * 0.28) * amplitude * u;
+      // Narrow texture strips bend the stripes and stars with the cloth.
+      const strips = width < 640 ? 28 : 40;
+      for (let i = 0; i < strips; i++) {
+        const u = i / strips;
+        const sliceWidth = flagWidth / strips;
+        const offset = wave(u);
+        context.drawImage(texture, u * texture.width, 0, texture.width / strips, texture.height,
+          x + u * flagWidth, y + offset, sliceWidth + 0.8, flagHeight);
+        const shade = (Math.sin(u * 9 - elapsed * 3.5 + side * 0.7 + 1.1) + 1) * 0.12 * u;
+        context.fillStyle = 'rgba(12, 21, 44, ' + shade + ')';
+        context.fillRect(x + u * flagWidth, y + offset, sliceWidth + 0.8, flagHeight);
+      }
+      context.strokeStyle = '#fff5db66'; context.lineWidth = 0.65;
+      context.beginPath();
+      for (let i = 0; i <= strips; i++) {
+        const u = i / strips;
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x + u * flagWidth, y + wave(u));
+      }
+      context.stroke();
+    }
+    context.restore();
+  }
+
   function paint(dt) {
     context.clearRect(0, 0, width, height);
     const lightTheme = ['paper', 'cream', 'mint', 'clay', 'arctic', 'ivory', 'frost', 'sky']
@@ -250,6 +326,8 @@
       } else spark(particle.x, particle.y, particle.size, particle.color, alpha);
     }
     context.globalAlpha = 1;
+    if (settings.patriotic && settings.flags) paintFlags();
+    canvas.dataset.flags = settings.patriotic && settings.flags ? '2' : '0';
     canvas.dataset.particles = String(particles.length);
   }
 
@@ -302,6 +380,7 @@
     settings = {
       enabled: saved.screensaver === 'fireworks' || patriotic,
       patriotic,
+      flags: saved.julyFlags !== false,
       palette: patriotic ? 'patriotic' : palettes[saved.fireworkPalette] ? saved.fireworkPalette : 'celebration',
       density: clamp(patriotic ? saved.julyDensity : saved.fireworkDensity, 1, 5, 2),
       size: clamp(patriotic ? saved.julySize : saved.fireworkSize, 50, 150, 100) / 100,

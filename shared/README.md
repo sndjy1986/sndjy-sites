@@ -52,17 +52,21 @@ The year burst appears near the start and periodically afterward.
 ## Holidays
 
 - **Easter:** decorated pastel eggs and petals drift with an adjustable breeze.
-  Optional bunny visitors hop along visible panel tops. Amount and breeze save
+  Optional articulated bunny visitors crouch, push off, and land on panel tops,
+  with moving feet, ears, and tails. Amount and breeze save
   separately from the other effects.
 - **July 4th:** red, white, and blue rockets and bursts with tumbling star
-  confetti. Launch rate, confetti density, burst size, and brightness have their
+  confetti and waving American flags in both bottom corners. The flags use
+  thirteen stripes and fifty stars, with animated cloth and shading. Flags
+  can be toggled separately. Launch rate, confetti density, burst size, and brightness have their
   own settings. This mode never schedules the New Year's digit burst.
 - **Halloween:** translucent ghosts and flapping bats drift past; cobwebs hang
   from panel corners and quiver near the pointer. Amount, speed, and cobwebs
   can be adjusted.
 - **Thanksgiving:** autumn leaves tumble in an adjustable wind, collect on the
   same panel ledges as snow, and scatter when brushed. Optional pumpkins and
-  acorns add harvest details. Collection can be disabled or cleared separately.
+  acorns add harvest details. **Pumpkins per box** adjusts from one to eight,
+  limited by available space on each panel. Collection can be disabled or cleared separately.
 - **Christmas lights:** a curved wire and glowing bulbs span the top edge.
   Choose multicolor, warm white, ice blue, or red/green; steady, twinkle, or
   chasing patterns; brightness; and bulb count. Bulbs sway near the pointer.

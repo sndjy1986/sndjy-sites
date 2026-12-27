@@ -7,11 +7,12 @@
       { key: 'easterWind', label: 'Breeze', min: -100, max: 100, initial: 10, unit: '%' },
       { key: 'easterBunnies', label: 'Bunny visitors', type: 'checkbox', initial: true }
     ] },
-    { id: 'july4', name: 'July 4th', legend: 'Stars & stripes', note: 'Red, white, and blue bursts with falling star confetti.', fields: [
+    { id: 'july4', name: 'July 4th', legend: 'Stars & stripes', note: 'Patriotic bursts, star confetti, and American flags waving in the bottom corners.', fields: [
       { key: 'julyFrequency', label: 'Launch rate', min: 1, max: 5, initial: 3, unit: ' / 5' },
       { key: 'julyDensity', label: 'Star confetti', min: 1, max: 5, initial: 3, unit: ' / 5' },
       { key: 'julySize', label: 'Burst size', min: 50, max: 150, initial: 100, unit: '%' },
-      { key: 'julyBrightness', label: 'Brightness', min: 25, max: 100, initial: 80, unit: '%' }
+      { key: 'julyBrightness', label: 'Brightness', min: 25, max: 100, initial: 80, unit: '%' },
+      { key: 'julyFlags', label: 'Waving American flags', type: 'checkbox', initial: true }
     ] },
     { id: 'halloween', name: 'Halloween', legend: 'After dark', note: 'Ghosts and bats wander past. Move near a cobweb to make it quiver.', fields: [
       { key: 'halloweenAmount', label: 'Ghosts & bats', min: 1, max: 5, initial: 3, unit: ' / 5' },
@@ -22,6 +23,7 @@
       { key: 'autumnAmount', label: 'Falling leaves', min: 1, max: 5, initial: 3, unit: ' / 5' },
       { key: 'autumnWind', label: 'Wind', min: -100, max: 100, initial: 15, unit: '%' },
       { key: 'autumnCollect', label: 'Let leaves collect', type: 'checkbox', initial: true },
+      { key: 'autumnPumpkins', label: 'Pumpkins per box', min: 1, max: 8, initial: 1, unit: '' },
       { key: 'autumnHarvest', label: 'Pumpkins & acorns', type: 'checkbox', initial: true }
     ] },
     { id: 'lights', name: 'Christmas lights', legend: 'A little holiday glow', note: 'A gently sagging strand across the top of the page.', fields: [

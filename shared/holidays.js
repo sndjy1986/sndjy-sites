@@ -70,14 +70,6 @@
       c.bezierCurveTo(20, 10, -4, 25, -20, 15); c.fill(); c.stroke();
       c.strokeStyle = '#ffffff77';
       c.beginPath(); c.moveTo(-16, 13); c.quadraticCurveTo(0, 2, 13, -12); c.stroke();
-    } else if (type === 'bunny') {
-      c.fillStyle = '#f8f0e8';
-      oval(0, 13, 19, 13); oval(11, -2, 12, 12);
-      oval(6, -21, 4, 12, -0.2); oval(17, -21, 4, 12, 0.15);
-      oval(-19, 12, 7, 7); oval(15, 25, 9, 3);
-      c.fillStyle = '#efbbc5'; oval(6, -21, 1.6, 8, -0.2); oval(17, -21, 1.6, 8, 0.15);
-      c.fillStyle = '#41364b'; oval(15, -4, 1.8, 2.1);
-      c.fillStyle = '#d98ca0'; oval(23, 1, 2, 1.5);
     } else if (type === 'ghost') {
       c.fillStyle = '#f2edff'; c.strokeStyle = '#c4b2f088';
       c.beginPath(); c.moveTo(-20, 23); c.lineTo(-20, -3);
@@ -259,19 +251,79 @@
     if (!settings.bunnies) { bunny = null; return; }
     if (!bunny && elapsed >= nextBunny) {
       const candidates = ledges.filter(ledge => ledge.width > 140 && ledge.y > 60);
-      if (candidates.length) bunny = { element: pick(candidates).element, age: 0, direction: Math.random() < 0.5 ? -1 : 1 };
-      nextBunny = elapsed + random(15, 24);
+      if (candidates.length) {
+        const ledge = pick(candidates);
+        bunny = { element: ledge.element, age: 0, direction: Math.random() < 0.5 ? -1 : 1,
+          hops: Math.max(3, Math.ceil((ledge.width - 60) / 55)), coat: pick(['#f5eee4', '#ddc8b0', '#d1d5dc']) };
+      }
+      nextBunny = elapsed + (bunny ? bunny.hops * 0.95 : 0) + random(8, 14);
     }
     if (!bunny) return;
     bunny.age += dt;
-    if (bunny.age > 8) { bunny = null; return; }
+    const duration = bunny.hops * 0.95 + 0.7;
+    if (bunny.age > duration) { bunny = null; return; }
     const ledge = ledges.find(ledge => ledge.element === bunny.element);
     if (!ledge) return;
-    const progress = bunny.age / 8;
-    const x = ledge.x + 20 + (ledge.width - 40) * (bunny.direction > 0 ? progress : 1 - progress);
-    const hop = Math.pow(Math.abs(Math.sin(progress * Math.PI * 8)), 0.8) * 15;
-    draw('bunny', '#fff', x, ledge.y - 15 - hop, 21, 0,
-      Math.min(1, bunny.age * 2, (8 - bunny.age) * 2), bunny.direction);
+    const cycle = Math.min(bunny.hops, Math.max(0, (bunny.age - 0.35) / 0.95));
+    const step = Math.floor(cycle);
+    const phase = cycle - step;
+    const flight = Math.max(0, Math.min(1, (phase - 0.22) / 0.6));
+    // Feet stay planted during preparation and landing. Forward movement
+    // happens during the airborne part of each individual hop.
+    const progress = Math.min(1, (step + flight) / bunny.hops);
+    const x = ledge.x + 28 + (ledge.width - 56) * (bunny.direction > 0 ? progress : 1 - progress);
+    const lift = 4 * flight * (1 - flight);
+    const crouch = phase < 0.22 ? Math.sin(phase / 0.22 * Math.PI)
+      : phase > 0.82 ? Math.sin((phase - 0.82) / 0.18 * Math.PI) * 0.65 : 0;
+    const alpha = Math.min(1, bunny.age * 4, (duration - bunny.age) * 4);
+    ctx.save();
+    ctx.globalAlpha = alpha * (0.15 - lift * 0.07);
+    ctx.fillStyle = '#000'; ctx.beginPath();
+    ctx.ellipse(x, ledge.y + 1, 18 - lift * 6, 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    drawBunny(x, ledge.y - lift * 22, bunny.direction, lift, crouch,
+      Math.sin(flight * Math.PI * 2), alpha, bunny.coat);
+  }
+
+  function drawBunny(x, ground, direction, lift, crouch, stretch, alpha, coat) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, ground); ctx.scale(direction * 0.86, 0.86);
+    const oval = (x, y, rx, ry, color, angle = 0) => {
+      ctx.fillStyle = color; ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2); ctx.fill();
+    };
+    // Far legs, body, and near legs move separately instead of translating a sprite.
+    const backFoot = -10 - stretch * 9;
+    const frontFoot = 13 + stretch * 7;
+    oval(backFoot, -2 - lift * 5, 9, 3, '#bcae9e', stretch * 0.25);
+    oval(frontFoot, -2 - lift * 9, 7, 2.8, '#bcae9e', -stretch * 0.35);
+    oval(-2, -13 + crouch * 3, 18 + crouch * 2, 11 - crouch * 2, coat, -lift * 0.12);
+    oval(-12, -12 + crouch * 2, 8, 9 - crouch, coat);
+    oval(-23, -12 + crouch * 2 + Math.sin(elapsed * 7) * 0.5, 5.5, 5.5, '#fff7ed');
+    oval(backFoot + 2, -2 - lift * 3, 9, 3, coat, stretch * 0.2);
+    ctx.strokeStyle = coat; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(10, -13 + crouch * 2);
+    ctx.quadraticCurveTo(11 + stretch * 5, -7, frontFoot, -3 - lift * 7); ctx.stroke();
+    oval(frontFoot + 2, -2 - lift * 7, 6, 2.7, coat, -stretch * 0.25);
+    const headY = -23 + crouch * 4;
+    for (const [earX, tilt] of [[7, -0.18], [15, 0.12]]) {
+      ctx.save(); ctx.translate(earX, headY - 7);
+      ctx.rotate(tilt - lift * 0.65 + Math.sin(elapsed * 5 + earX) * 0.07);
+      oval(0, -9, 3.7, 11, coat);
+      oval(0, -9, 1.6, 7.8, '#e3a4b3'); ctx.restore();
+    }
+    oval(12, headY, 11, 10, coat, -lift * 0.1);
+    oval(21, headY + 4, 6, 4.5, '#fff4e9');
+    // A slow blink and small nose/whiskers keep resting poses alive too.
+    const blink = Math.sin(elapsed * 1.7) > 0.985;
+    oval(16, headY - 2, 1.7, blink ? 0.45 : 2.2, '#393039');
+    if (!blink) oval(16.4, headY - 2.7, 0.55, 0.65, '#fff');
+    oval(26, headY + 3, 1.8, 1.2, '#d88f9b');
+    ctx.strokeStyle = '#a9959466'; ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.moveTo(22, headY + 5); ctx.lineTo(30, headY + 3);
+    ctx.moveTo(22, headY + 6); ctx.lineTo(30, headY + 7); ctx.stroke();
+    ctx.restore();
   }
 
   function paint(dt) {
@@ -292,11 +344,19 @@
         const position = leafPosition(item, ledge);
         draw(item.type, item.color, position.x, position.y, item.size, item.angle, 0.95);
       }
+      let pumpkins = 0;
       if (settings.harvest) {
-        for (const ledge of ledges.filter(ledge => ledge.width > 180).slice(0, 2)) {
-          draw('pumpkin', '#df873a', ledge.x + ledge.width - 23, ledge.y - 10, 15, 0, 0.9);
+        for (const ledge of ledges.filter(ledge => ledge.width > 140)) {
+          const count = Math.min(settings.pumpkins, Math.max(1, Math.floor((ledge.width - 16) / 30)));
+          for (let i = 0; i < count; i++) {
+            const size = 13 + Math.sin(i * 2.4 + ledge.width) * 2;
+            const x = count === 1 ? ledge.x + ledge.width - 23 : ledge.x + (i + 0.5) * ledge.width / count;
+            draw('pumpkin', '#df873a', x, ledge.y - size * 0.75, size, Math.sin(i * 2) * 0.08, 0.95);
+            pumpkins++;
+          }
         }
       }
+      canvas.dataset.pumpkins = String(pumpkins);
     }
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
@@ -398,6 +458,7 @@
     settings = { scene: s.screensaver, amount: autumn ? s.autumnAmount : s.screensaver === 'easter' ? s.easterAmount : s.halloweenAmount,
       wind: autumn ? s.autumnWind : s.easterWind, bunnies: s.easterBunnies, webs: s.halloweenWebs,
       speed: s.halloweenSpeed / 100, collect: s.autumnCollect, harvest: s.autumnHarvest,
+      pumpkins: Math.round(s.autumnPumpkins),
       count: s.lightCount, colors: s.lightColors, pattern: s.lightPattern, brightness: s.lightBrightness / 100 };
     canvas.dataset.scene = settings.scene || 'off';
     reconcile();
