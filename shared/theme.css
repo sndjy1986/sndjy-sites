@@ -31,7 +31,7 @@ html[data-sndjy-theme="medshore"] #root .sndjy-app-surface [style*="background-c
 #sndjy-fireworks {position:fixed;inset:0;width:100%;height:100%;z-index:9990;pointer-events:none;contain:strict;}
 #sndjy-fireworks[hidden] {display:none!important;}
 @media(prefers-reduced-motion:reduce){#sndjy-fireworks{display:none!important;}}
-/* Snow belongs to the work homepage and leaves links and forms clickable. */
+/* Shared snow leaves links, forms, and camera controls clickable. */
 #sndjy-snow {position:fixed;inset:0;width:100%;height:100%;z-index:9991;pointer-events:none;contain:strict;}
 #sndjy-snow[hidden] {display:none!important;}
 @media(prefers-reduced-motion:reduce){#sndjy-snow{display:none!important;}}

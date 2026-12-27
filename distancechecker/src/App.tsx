@@ -202,6 +202,7 @@ export default function App() {
 
         {/* Address Input & Search Bar Card */}
         <section 
+          data-snow-surface
           className={`p-5 sm:p-7 rounded-2xl border transition-all duration-300 shadow-xl ${
             !theme.cardBg 
               ? 'bg-white/80 dark:bg-[#101726]/80 border-gray-200/80 dark:border-white/10 backdrop-blur-xl' 
@@ -308,6 +309,7 @@ export default function App() {
                 return (
                   <div 
                     key={unit.name} 
+                    data-snow-surface
                     style={dynamicCardStyle}
                     className={`p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-4 shadow-sm hover:shadow-md ${
                       !theme.cardBg 
@@ -381,6 +383,7 @@ export default function App() {
                 return (
                   <div 
                     key={unit.name} 
+                    data-snow-surface
                     style={dynamicCardStyle}
                     className={`p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-4 shadow-sm hover:shadow-md ${
                       !theme.cardBg 

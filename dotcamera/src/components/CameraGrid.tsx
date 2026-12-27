@@ -121,7 +121,7 @@ export const CameraGrid: React.FC = () => {
 
       {/* Single-camera rotate view vs normal grid */}
       {autoRotate ? (
-        <main className="flex-1 relative z-10 overflow-hidden m-2.5 rounded-xl border border-white/10 bg-slate-900 shadow-lg">
+        <main data-snow-surface className="flex-1 relative z-10 overflow-hidden m-2.5 rounded-xl border border-white/10 bg-slate-900 shadow-lg">
           <CameraPlayer
             key={ALL_CAMERAS[rotateIndex].id}
             camera={ALL_CAMERAS[rotateIndex]}
@@ -138,6 +138,7 @@ export const CameraGrid: React.FC = () => {
         {activeCameras.slice(0, gridSize).map((camera, idx) => (
           <div
             key={idx}
+            data-snow-surface
             className="relative rounded-xl overflow-hidden border border-white/10 hover:border-indigo-500/50 bg-slate-900 transition-colors shadow-lg"
           >
             <CameraPlayer

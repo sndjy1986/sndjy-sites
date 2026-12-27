@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (window.sndjySnow || !document.body.classList.contains('sndjy-home')) return;
+  if (window.sndjySnow) return;
 
   const canvas = document.createElement('canvas');
   canvas.id = 'sndjy-snow';
@@ -11,7 +11,7 @@
   if (!context) return;
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const selector = '#searchContainer, #bookmarks, #word-of-the-day, #dock img';
+  const selector = '#searchContainer, #bookmarks, #word-of-the-day, #dock img, [data-snow-surface]';
   const random = (min, max) => min + Math.random() * (max - min);
   let settings = {};
   let width = 0;
@@ -34,6 +34,10 @@
       const rect = element.getBoundingClientRect();
       if (rect.width < 8 || rect.height < 4 || rect.bottom <= 0 || rect.top >= height ||
           rect.right <= 0 || rect.left >= width || !element.getClientRects().length) continue;
+      // Ignore ledges clipped by a scrolling panel or covered by another card.
+      const hit = document.elementFromPoint(Math.max(0, Math.min(width - 1, rect.left + rect.width / 2)),
+        Math.max(0, rect.top + 1));
+      if (hit && !element.contains(hit)) continue;
       const old = previous.get(element);
       const count = Math.max(3, Math.ceil(rect.width / 5) + 1);
       const depth = new Float32Array(count);
@@ -225,7 +229,7 @@
     const dt = Math.min(0.05, (now - previousTime) / 1000);
     previousTime = lastPaint = now;
     elapsed += dt;
-    // Also follows the homepage's fit-to-viewport scale and animated dock icons.
+    // Follow layout changes, scroll positions, and animated dock icons.
     if (now - lastMeasure > 150) { measure(); lastMeasure = now; }
     paint(dt);
   }
@@ -254,7 +258,7 @@
   function configure() {
     const saved = window.sndjyAppearance?.read() || {};
     const wasEnabled = settings.enabled;
-    settings = { enabled: saved.snow === true, amount: saved.snowAmount ?? 3,
+    settings = { enabled: saved.screensaver === 'snow', amount: saved.snowAmount ?? 3,
       wind: (saved.snowWind ?? 0) * 0.9, depth: saved.snowDepth ?? 8 };
     if (wasEnabled && !settings.enabled) { clear(); flakes = []; }
     canvas.dataset.wind = String(settings.wind);

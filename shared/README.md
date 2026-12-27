@@ -1,52 +1,54 @@
-# Shared appearance and effects
+# Shared appearance and screensavers
 
-All four sites load `theme.css`, `theme.js`, and `fireworks.js` from `/shared/`.
-The root build copies these files once and restores their absolute URLs in the
-three Vite apps. Update the asset version in the HTML files and `build.mjs`
-when changing the shared scripts or styles.
+The homepage, distance checker, shift report, and DOT cameras under
+`work.sndjy.us` all load `theme.css`, `theme.js`, `fireworks.js`, and `snow.js`
+from `/shared/`. The root build copies the shared files and restores their
+absolute URLs after Vite builds the three apps. Update the asset version in
+the four HTML entry points and `build.mjs` when changing shared assets.
 
-The appearance gear includes fireworks on/off, five color palettes, four burst
-styles, launch rate, spark density, burst size, brightness, and a switch for the
-2027 spark burst. Preview buttons launch an ordinary burst or the 2027 burst.
-Changes apply immediately and save in the browser. Themes, wallpapers, and
-background/glass controls remain available under **Theme & background**.
+## Screensaver selection and synchronization
 
-Fireworks are a silent, transparent canvas overlay. Rockets rise before bursting;
-the year burst spreads into individual spark particles that form **2027**, holds
-briefly, and drifts away as embers. It appears near the start and periodically
-afterward. The effect pauses for hidden tabs, when turned off, and when the
-device requests reduced motion. The canvas does not intercept clicks.
+The appearance gear has one **Screensaver** dropdown: **Off**, **Snow**, or
+**Fireworks**. Only the selected effect runs and only its controls are shown.
+Themes, wallpapers, background blur, and glass controls remain available under
+**Theme & background**. Each effect keeps its settings when switching away.
 
-Settings use the existing `sndjyAppearance` local-storage key. An explicit old
-`led` preference is reused for fireworks on/off, and old light density becomes
-spark density. Other appearance settings are preserved. New browsers start
-with fireworks and the year burst enabled. Blocked or malformed storage falls
-back to defaults; controls still work for the current page.
+Selection and settings use the existing `sndjyAppearance` browser-storage key.
+All four pages share the same origin, so choices persist through navigation
+and reloads. Storage events update both the renderer and any open appearance
+menu in other tabs. An update from another tab never writes settings back.
+If storage is blocked, controls still work for the current page.
 
-The former standalone Christmas strands and date-limited homepage effect have
-been removed, so one renderer handles all sites. Mobile uses a lower frame rate,
-pixel ratio, and particle cap. There are no external animation libraries or
-network calls for this effect.
+The `screensaver` field is authoritative. Old settings migrate as follows:
+snow enabled selects Snow (including when both effects were enabled), otherwise
+fireworks enabled selects Fireworks, and an explicit disabled preference stays
+Off. With no saved preference, Snow is selected. Derived `snow` and `fireworks`
+flags remain for compatibility with older cached pages. Existing theme, glass,
+wallpaper, and effect settings are preserved.
 
-## Homepage snow
-
-The work homepage additionally loads `work/js/snow.js`. Its appearance menu has
-independent **Snow** and **Fireworks** checkboxes: either, both, or neither can
-run. Snow starts enabled when there is no saved snow preference; the existing
-fireworks preference is preserved. Removing fireworks later does not require
-changing the snow renderer.
+## Snow
 
 Snowfall ranges from flurries to a snowstorm. Wind goes from left through calm
 to right, and accumulation ranges from 0 to 15 CSS pixels. A shallow, uneven
-ridge builds along the search bar, bookmark panel, word panel, and dock icons.
+ridge builds along the homepage panels and dock icons, distance-checker cards,
+shift-report cards, and camera panels. App components mark their ledges with
+`data-snow-surface`; newly rendered or rearranged panels are picked up during
+layout measurements. Clipped or covered ledges are excluded.
+
 Moving the pointer close to a ridge lifts powder into short-lived wisps, and
 nearby falling flakes drift away from the pointer. **Clear settled snow** clears
-the ridges while snowfall continues.
+the ridges while snowfall continues. Switching away from Snow clears its
+accumulation. Snow settings are `snowAmount`, `snowWind`, and `snowDepth`.
 
-The transparent canvas never intercepts links, search, or settings. It follows
-the homepage's scaled layout and icon motion, limits particles and frame rate
-on mobile, and stops animation in hidden tabs or with reduced motion enabled.
-Turning snow off removes the overlay and clears accumulation. Snow settings
-(`snow`, `snowAmount`, `snowWind`, `snowDepth`) use the same `sndjyAppearance`
-storage key without changing the fireworks settings. The other three sites
-keep their existing fireworks controls and do not load the snow renderer.
+## Fireworks
+
+Controls include five palettes, four burst styles, launch rate, spark density,
+burst size, brightness, and a switch for the sparkling 2027 burst. Preview
+buttons launch an ordinary burst or the year burst. Rockets rise before
+bursting; year particles form **2027**, hold briefly, and drift away as embers.
+The year burst appears near the start and periodically afterward.
+
+Both effects use silent, transparent canvases that never intercept links,
+forms, or camera controls. Animation pauses for hidden tabs and reduced motion.
+Mobile uses lower frame rates, pixel ratios, and particle limits. Neither
+renderer depends on the other or makes network requests.

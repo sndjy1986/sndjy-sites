@@ -653,7 +653,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
             <div className="flex flex-col gap-8 sm:gap-10">
               {/* Row 1: Info, Radio, Supervisors */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-                <div className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
+                <div data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -687,7 +687,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                   </div>
                 </div>
 
-                <div className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
+                <div data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -739,7 +739,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                   </div>
                 </div>
 
-                <div className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
+                <div data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -768,7 +768,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
 
               {/* Row 2: Zulu On Call & Available Trucks */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-                <div className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
+                <div data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -811,7 +811,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                   </div>
                 </div>
 
-                <div className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
+                <div data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 sm:space-y-8 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -876,7 +876,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
 
               {/* Row 3: Operational Log & Buffer Sync */}
               {terminalUser?.role?.toLowerCase() !== 'dispatcher' ? (
-                <section className="tactical-card p-6 sm:p-8 space-y-6 group">
+                <section data-snow-surface className="tactical-card p-6 sm:p-8 space-y-6 group">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                      <h2 
                        style={{ color: labelStyle.color }}
@@ -1034,7 +1034,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                   </div>
                 </section>
               ) : (
-                <section className="tactical-card p-12 flex flex-col items-center justify-center text-center gap-6 border-white/10 bg-white/[0.02]">
+                <section data-snow-surface className="tactical-card p-12 flex flex-col items-center justify-center text-center gap-6 border-white/10 bg-white/[0.02]">
                   <div className="w-16 h-16 rounded-full bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 shadow-lg shadow-indigo-500/10">
                     <EyeOff className="w-8 h-8 text-indigo-500 animate-pulse" />
                   </div>
@@ -1047,7 +1047,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                 </section>
               )}
 
-              <section className="tactical-card p-4 sm:p-6 space-y-4 group">
+              <section data-snow-surface className="tactical-card p-4 sm:p-6 space-y-4 group">
                 <h2
                   id="supervisor-documentation-label"
                   style={{ color: labelStyle.color }}
@@ -1068,7 +1068,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
               </section>
 
               {/* Actions Footer Bar */}
-              <div className="tactical-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+              <div data-snow-surface className="tactical-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
                  <div className="absolute inset-0 bg-indigo-500/[0.02] pointer-events-none" />
                  <div className="flex items-center gap-3 text-slate-400 text-[10px] font-black uppercase tracking-[0.25em] relative z-10">
                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)] animate-pulse" />

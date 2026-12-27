@@ -270,7 +270,7 @@
   function configure() {
     const saved = window.sndjyAppearance?.read() || {};
     settings = {
-      enabled: saved.fireworks ?? true,
+      enabled: saved.screensaver === 'fireworks',
       palette: palettes[saved.fireworkPalette] ? saved.fireworkPalette : 'celebration',
       density: clamp(saved.fireworkDensity, 1, 5, 2),
       size: clamp(saved.fireworkSize, 50, 150, 100) / 100,

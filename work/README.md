@@ -1,11 +1,13 @@
 # Work homepage
 
-## Snow
+## Screensavers
 
-The appearance gear has separate **Snow** and **Fireworks** checkboxes. Both can
-run together. Snow includes snowfall, wind direction/strength, accumulation,
-and a button to clear settled snow. Hover near the snow on a panel or dock icon
-to brush up a wisp. Settings save in this browser. See
+The appearance gear has a **Screensaver** dropdown with **Off**, **Snow**, and
+**Fireworks**. Selection and effect settings sync across the homepage, distance
+checker, shift report, and camera pages, including open tabs in this browser.
+Only the selected effect's controls are shown. Snow includes snowfall, wind,
+accumulation, and a button to clear settled snow. Hover near settled snow to
+brush up a wisp. See
 [shared/README.md](../shared/README.md) for the renderer and saved-setting details.
 
 ## Greetings
