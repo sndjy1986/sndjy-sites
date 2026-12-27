@@ -62,7 +62,7 @@ export const MEDSUP_MAP: Record<string, string> = {
   "Robert Huff": "rhuff@medshore.com",
   "David Howard": "dhoward@medshore.com",
   "Matthew Dean": "mdean@medshore.com",
-  "Other": "none@none.com"
+  "Other": ""
 };
 
 export const MEDSUP_OPTIONS = Object.keys(MEDSUP_MAP);

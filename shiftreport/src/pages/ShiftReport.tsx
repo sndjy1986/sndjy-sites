@@ -572,7 +572,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
     const body = `*** FULL REPORT COPIED TO CLIPBOARD ***\n\nSummary:\n- Supervisor: ${data.name}\n- Date: ${formatDateForDisplay(data.date)}\n\nClick here and press Ctrl+V to paste the detailed report.`;
     
     let cc = CC_EMAIL;
-    const medSupEmail = reportSubjectType === "Mid-Shift Report" && data.medsup
+    const medSupEmail = reportSubjectType === "Mid-Shift Report" && data.medsup && data.medsup !== "Other"
       ? supervisors[data.medsup]
       : null;
     if (medSupEmail && medSupEmail.trim()) {
@@ -758,7 +758,8 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
                     <Field label="MEDSUP" icon={Globe}>
                       <select name="medsup" value={data.medsup} onChange={handleChange} className="bg-[#0b0f17] text-white cursor-pointer">
                         <option value="" className="bg-[#0b0f17] text-slate-400">-- SELECT --</option>
-                        {Object.keys(supervisors).map(m => <option key={m} value={m} className="bg-[#0b0f17] text-white">{m}</option>)}
+                        {Object.keys(supervisors).filter(m => m !== "Other").map(m => <option key={m} value={m} className="bg-[#0b0f17] text-white">{m}</option>)}
+                        <option value="Other" className="bg-[#0b0f17] text-white">Other</option>
                       </select>
                     </Field>
                   </div>
