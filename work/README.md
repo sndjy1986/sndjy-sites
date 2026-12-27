@@ -1,4 +1,14 @@
-# Homepage greetings
+# Work homepage
+
+## Snow
+
+The appearance gear has separate **Snow** and **Fireworks** checkboxes. Both can
+run together. Snow includes snowfall, wind direction/strength, accumulation,
+and a button to clear settled snow. Hover near the snow on a panel or dock icon
+to brush up a wisp. Settings save in this browser. See
+[shared/README.md](../shared/README.md) for the renderer and saved-setting details.
+
+## Greetings
 
 `data/greetings.json` contains 100 short, snarky starter greetings. Each is at
 most 12 words and 90 characters. `js/greetings.js` displays them in shuffled

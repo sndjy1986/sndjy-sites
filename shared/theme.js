@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const key = 'sndjyAppearance';
+  const isHomepage = document.body.classList.contains('sndjy-home');
   const themes = {stealth:['#171717','#262626','#eeeeee','#60a5fa'],midnight:['#0f172a','#1e293b','#e2e8f0','#60a5fa'],matrix:['#031008','#092419','#dcfce7','#22c55e'],paper:['#f5f5f4','#ffffff','#292524','#2563eb'],cyber:['#170d29','#28183e','#e0f2fe','#22d3ee'],cream:['#f5ebd7','#fff8e7','#40352a','#94652d'],mint:['#e0f5e9','#f4fff8','#183c2b','#16805a'],clay:['#f0dfd5','#fff3eb','#57392e','#a34f32'],arctic:['#e6f3fa','#f8fcff','#243c50','#2476a8'],ivory:['#f6f3e9','#fffdf7','#37352d','#81713e'],frost:['#e9eef5','#ffffff','#334155','#64748b'],sky:['#dbeafe','#eff6ff','#1e3a5f','#2563eb'],abyss:['#020617','#111827','#e2e8f0','#818cf8'],'slate-dark':['#1e293b','#334155','#f1f5f9','#94a3b8']};
 themes.medshore=themes.stealth;
 const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg','MedshoreDay.jpg','MedshoreNight.jpg','MedshoreRain.jpg','MedshoreSunrise.jpg','NewRunway.jpg','NewRunway2.jpg','PICTURE.jpg','background.jpg','background4.jpg','background5.jpg','xmas.jpg'];
@@ -27,6 +28,10 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
     s.fireworkStyle = ['mixed', 'chrysanthemum', 'willow', 'ring'].includes(s.fireworkStyle)
       ? s.fireworkStyle : 'mixed';
     s.fireworkYear = typeof s.fireworkYear === 'boolean' ? s.fireworkYear : true;
+    s.snow = typeof s.snow === 'boolean' ? s.snow : true;
+    s.snowAmount = number(s.snowAmount ?? 3, 1, 5, 3);
+    s.snowWind = number(s.snowWind ?? 0, -100, 100, 0);
+    s.snowDepth = number(s.snowDepth ?? 8, 0, 15, 8);
     delete s.led;
     delete s.density;
     return s;
@@ -135,11 +140,27 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
         @media(prefers-reduced-motion:reduce) { section { scroll-behavior:auto; } }
       </style>
       <button id="gear" aria-label="Appearance settings" aria-expanded="false" aria-controls="settings">⚙</button>
-      <section id="settings" role="dialog" aria-label="Appearance and fireworks" hidden>
-        <header><strong>Appearance & fireworks</strong><button id="close" aria-label="Close settings">×</button></header>
+      <section id="settings" role="dialog" aria-label="Appearance and effects" hidden>
+        <header><strong>Appearance & effects</strong><button id="close" aria-label="Close settings">×</button></header>
+        ${isHomepage ? `<fieldset>
+          <legend>Screen effects</legend>
+          <div class="row">
+            <label><input id="snow" type="checkbox"> Snow</label>
+            <label><input id="fireworks" type="checkbox"> Fireworks</label>
+          </div>
+        </fieldset><hr style="border:0;border-top:1px solid #38445b;margin:18px 0">
+        <fieldset>
+          <legend>Let it snow</legend>
+          <label>Snowfall <output id="snowAmountValue"></output><input id="snowAmount" type="range" min="1" max="5" step="1"></label>
+          <label>Wind <output id="snowWindValue"></output><input id="snowWind" type="range" min="-100" max="100" step="5"></label>
+          <label>Accumulation <output id="snowDepthValue"></output><input id="snowDepth" type="range" min="0" max="15" step="1"></label>
+          <button id="clearSnow" type="button">Clear settled snow</button>
+          <p>Snow settles on panels and icons. Brush past it to stir a little wisp.</p>
+          <p id="snow-motion-note" hidden>Snow pauses while your device’s reduced-motion setting is on.</p>
+        </fieldset><hr style="border:0;border-top:1px solid #38445b;margin:18px 0">` : ''}
         <fieldset>
           <legend>Light up 2027</legend>
-          <label><input id="fireworks" type="checkbox"> Fireworks</label>
+          ${isHomepage ? '' : '<label><input id="fireworks" type="checkbox"> Fireworks</label>'}
           <div class="row">
             <label>Colors<select id="fireworkPalette" aria-label="Colors"><option value="celebration">Celebration</option><option value="gold">Gold & silver</option><option value="electric">Electric</option><option value="sunset">Sunset</option><option value="ice">Ice blue</option></select></label>
             <label>Burst style<select id="fireworkStyle" aria-label="Burst style"><option value="mixed">Surprise me</option><option value="chrysanthemum">Starburst</option><option value="willow">Falling willow</option><option value="ring">Rings</option></select></label>
@@ -168,6 +189,10 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
     const ranges = ['fireworkFrequency', 'fireworkDensity', 'fireworkSize', 'fireworkBrightness', 'blur', 'glassBlur', 'glassOpacity'];
     const selects = ['theme', 'fireworkPalette', 'fireworkStyle'];
     const checks = ['fireworks', 'fireworkYear'];
+    if (isHomepage) {
+      ranges.push('snowAmount', 'snowWind', 'snowDepth');
+      checks.push('snow');
+    }
     Object.keys(themes).forEach(theme => q('theme').add(new Option(theme === 'medshore' ? 'Medshore' : theme, theme)));
 
     function outputs() {
@@ -178,6 +203,13 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
       ['blur', 'glassBlur'].forEach(id => q(id + 'Value').textContent = q(id).value + 'px');
       q('motion-note').hidden = !motion.matches;
       q('previewBurst').disabled = q('previewYear').disabled = !q('fireworks').checked || motion.matches;
+      if (isHomepage) {
+        q('snowAmountValue').textContent = ['Flurries', 'Light', 'Steady', 'Heavy', 'Snowstorm'][Number(q('snowAmount').value) - 1];
+        const wind = Number(q('snowWind').value);
+        q('snowWindValue').textContent = wind === 0 ? 'Calm' : (wind < 0 ? '← ' : '→ ') + Math.abs(wind) + '%';
+        q('snowDepthValue').textContent = Number(q('snowDepth').value) === 0 ? 'None' : q('snowDepth').value + 'px';
+        q('snow-motion-note').hidden = !motion.matches;
+      }
     }
 
     function fill() {
@@ -214,6 +246,7 @@ const wallpapers=['Background2.jpg','HELO.jpg','IMG_0225.jpeg','LIFEFLIGHT.jpg',
     [...selects, ...checks].forEach(id => q(id).addEventListener('change', commit));
     q('previewBurst').onclick = () => window.sndjyFireworks?.preview();
     q('previewYear').onclick = () => window.sndjyFireworks?.preview(true);
+    if (isHomepage) q('clearSnow').onclick = () => window.sndjySnow?.clear();
     q('nextWallpaper').onclick = () => {
       const s = read();
       save({ ...s, theme: 'medshore', wallpaperOffset: Number(s.wallpaperOffset || 0) + 1 });

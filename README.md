@@ -11,6 +11,7 @@ deployed as its own Cloudflare project from this repo.
 | `shiftreport/` | shiftreport.sndjy.us | Vite + React (Firebase) | `npm run build` | `shiftreport/dist` |
 
 The sites share their appearance menu and configurable New Year's fireworks.
+The work homepage also has interactive snow with independent on/off controls.
 See [shared/README.md](shared/README.md) for the effect, controls, and saved settings.
 
 ## Cloudflare setup (per site)
