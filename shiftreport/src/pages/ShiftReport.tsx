@@ -536,7 +536,51 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
 
     addSection("Late Trucks - (Truck, Uptime, Scheduled time) (Reason if avail)", data.lateTrucks);
     addSection("Supervisor Inquiries/Documentation", data.supervisorDocumentation);
-    addSection("Out of Chute", data.outOfChute);
+
+    // Out of Chute: 2-column borderless table (8 rows per column, or balanced 2 columns when > 16 items)
+    {
+      const oocHeader = "**Out of Chute**";
+      reportParts.push(oocHeader);
+      addHtmlLine(oocHeader, true);
+      const oocLines = (data.outOfChute || "")
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (oocLines.length === 0) {
+        reportParts.push("None");
+        addHtmlLine("None");
+      } else if (oocLines.length <= 8) {
+        oocLines.forEach(line => {
+          reportParts.push(line);
+          addHtmlLine(line);
+        });
+      } else {
+        const splitIdx = Math.max(8, Math.ceil(oocLines.length / 2));
+        const col1 = oocLines.slice(0, splitIdx);
+        const col2 = oocLines.slice(splitIdx);
+        const rowCount = Math.max(col1.length, col2.length);
+        const col1Width = Math.max(...col1.map(l => l.length));
+
+        const rowsHtml: string[] = [];
+        for (let i = 0; i < rowCount; i++) {
+          const left = col1[i] || "";
+          const right = col2[i] || "";
+          reportParts.push(right ? `${left.padEnd(col1Width + 4, " ")}${right}` : left);
+          rowsHtml.push(
+            `<tr>` +
+              `<td style='${pStyle}border:none;padding:0 32px 0 0;vertical-align:top;white-space:nowrap;'>${escapeHtml(left)}</td>` +
+              `<td style='${pStyle}border:none;padding:0;vertical-align:top;white-space:nowrap;'>${escapeHtml(right)}</td>` +
+            `</tr>`
+          );
+        }
+        htmlParts.push(
+          `<table cellpadding="0" cellspacing="0" border="0" style='border-collapse:collapse;border:none;margin:0;padding:0;'>${rowsHtml.join("")}</table>`
+        );
+      }
+      addBlankLine();
+    }
+
     addSection("Other Issues", data.issues);
 
     if (data.pasteNotes) {
