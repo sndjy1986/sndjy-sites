@@ -440,32 +440,76 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
     }).join('\n');
   };
 
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
   const buildReport = () => {
-    const reportParts: string[] = [data.reportType || "Mid-Shift Report", ""];
+    const reportParts: string[] = [];
+    const htmlParts: string[] = [];
+    const pStyle = 'margin:0;font-size:11pt;font-family:"Calibri",sans-serif;color:#000000;';
+
+    const addHtmlLine = (text: string, bold = false) => {
+      const escaped = escapeHtml(text);
+      htmlParts.push(`<p style='${pStyle}'>${bold ? `<b>${escaped}</b>` : escaped}</p>`);
+    };
+
+    const addBlankLine = () => {
+      reportParts.push("");
+      htmlParts.push(`<p style='${pStyle}'>&nbsp;</p>`);
+    };
 
     const formatTabularData = (text: string) => alignTabularReport(text);
 
-    const addSection = (title: string, content: string | string[], isTabular: boolean = false) => {
-      const header = `**${title}**`;
+    const addSection = (
+      title: string,
+      content: string | string[],
+      options: { isTabular?: boolean; rawHeader?: boolean; emptyValue?: string } = {}
+    ) => {
+      const { isTabular = false, rawHeader = false, emptyValue = "None" } = options;
+      const header = rawHeader ? title : `**${title}**`;
       reportParts.push(header);
-      
+      addHtmlLine(header, true);
+
       if (Array.isArray(content)) {
-        content.forEach(line => reportParts.push(line));
+        content.forEach(line => {
+          reportParts.push(line);
+          addHtmlLine(line);
+        });
       } else {
         let text = (typeof content === 'string' ? content.trim() : "");
         if (isTabular && text) {
           text = formatTabularData(text);
+          reportParts.push(text);
+          htmlParts.push(
+            `<pre style='margin:0;font-size:10pt;font-family:"Consolas","Courier New",monospace;color:#000000;white-space:pre;'>${escapeHtml(text)}</pre>`
+          );
+        } else {
+          const finalText = text || emptyValue;
+          if (finalText) {
+            finalText.split(/\r?\n/).forEach(line => {
+              reportParts.push(line);
+              if (line.trim() === "") {
+                htmlParts.push(`<p style='${pStyle}'>&nbsp;</p>`);
+              } else {
+                addHtmlLine(line);
+              }
+            });
+          }
         }
-        reportParts.push(text || "None");
       }
-      reportParts.push(""); // spacer
+      addBlankLine();
     };
 
-    addSection("Info", [
-      `Name: ${data.name || "N/A"}`,
+    const reportHeading = data.reportType || "Mid-Shift Report";
+    addSection(reportHeading, [
       `Date: ${formatDateForDisplay(data.date)}`,
       `Shift: ${data.shift}`
-    ]);
+    ], { rawHeader: true });
 
     addSection("Radio Assignments", [
       `Ch.1: ${data.channel1 || "N/A"}`,
@@ -491,33 +535,48 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
     ]);
 
     addSection("Late Trucks - (Truck, Uptime, Scheduled time) (Reason if avail)", data.lateTrucks);
+    addSection("Supervisor Inquiries/Documentation", data.supervisorDocumentation);
     addSection("Out of Chute", data.outOfChute);
     addSection("Other Issues", data.issues);
 
     if (data.pasteNotes) {
-      addSection("Roster/Time Up", data.pasteNotes, true);
+      addSection("Roster/Time Up", data.pasteNotes, { isTabular: true });
+      if (data.rosterImage) {
+        htmlParts.push(
+          `<p style='${pStyle}'><img src="${data.rosterImage}" alt="Roster/Time Up" style="max-width:100%;height:auto;" /></p>`
+        );
+      }
     } else if (data.rosterImage) {
-      addSection("Roster/Time Up", "[Full Roster Snip Image attached - paste from clipboard]");
+      reportParts.push("**Roster/Time Up**");
+      addHtmlLine("**Roster/Time Up**", true);
+      reportParts.push("[Full Roster Snip Image attached - paste from clipboard]");
+      htmlParts.push(
+        `<p style='${pStyle}'><img src="${data.rosterImage}" alt="Roster/Time Up" style="max-width:100%;height:auto;" /></p>`
+      );
+      addBlankLine();
+    } else {
+      addSection("Roster/Time Up", "", { emptyValue: "" });
     }
 
     if (data.otherEvents) {
       addSection("Other Events", data.otherEvents);
     }
 
-    addSection("Supervisor Inquiries/Documentation", data.supervisorDocumentation);
-
-    return reportParts.join("\n");
+    const plain = reportParts.join("\n").trimEnd();
+    const html = `<div style='font-size:11pt;font-family:"Calibri",sans-serif;color:#000000;'>${htmlParts.join("\n")}</div>`;
+    return { plain, html };
   };
 
 
 
-  const copyReportToClipboard = async (plainReport: string) => {
+  const copyReportToClipboard = async (plainReport: string, htmlReport: string) => {
     let copied = false;
 
-    // Primary: Async Clipboard API with text/plain only
+    // Primary: Async Clipboard API with both HTML (for bold Calibri in Outlook) and plain text
     try {
       if (navigator.clipboard && window.ClipboardItem) {
         const item = new ClipboardItem({
+          "text/html": new Blob([htmlReport], { type: "text/html" }),
           "text/plain": new Blob([plainReport], { type: "text/plain" })
         });
         await navigator.clipboard.write([item]);
@@ -533,6 +592,7 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
         const copyHandler = (e: ClipboardEvent) => {
           e.preventDefault();
           if (e.clipboardData) {
+            e.clipboardData.setData('text/html', htmlReport);
             e.clipboardData.setData('text/plain', plainReport);
           }
         };
@@ -556,10 +616,10 @@ export default function ShiftReport({ isModal, onClose }: { isModal?: boolean; o
   };
 
   const handleSend = async () => {
-    const plainReport = buildReport();
+    const { plain, html } = buildReport();
 
     try {
-      await copyReportToClipboard(plainReport);
+      await copyReportToClipboard(plain, html);
       setShowToast("Report Copied to Clipboard! Launching Email...");
     } catch (err) {
       console.error("Clipboard error:", err);
